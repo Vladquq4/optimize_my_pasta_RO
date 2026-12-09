@@ -71,13 +71,13 @@ items:
         pricing: loose
         typical_weight_kg: 0.15
         categories: [LEGUME]
-        exclude: [verde, arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
+        exclude: [verde, rosie, "de apa", arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
       - id: bag
         search_terms: ["ceapă"]
         pricing: pack
         categories: [LEGUME]
         size: {min: 0.5, max: 3, unit: kg}
-        exclude: [verde, arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
+        exclude: [verde, rosie, "de apa", arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
 
   - id: minced_meat
     label: 1 kg pork-beef minced meat
@@ -160,7 +160,7 @@ items:
         size: {min: 0.5, max: 1, unit: kg}
         exclude: [brun, pudra, vanil*, trestie, cub*, candel, gelifiant, sirop, fara, "stick*",
                   plic*, bio, cocos, arin, stevia, fructoza, xilitol, eritritol, gogoas*, umpl*,
-                  "&", brut, nerafinat, muscovado, dark, "aroma"]
+                  "&", brut, nerafinat, muscovado, dark, "aroma", scortisoara]
 
   - id: thyme
     label: thyme

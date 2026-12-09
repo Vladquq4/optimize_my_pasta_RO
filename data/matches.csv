@@ -1,0 +1,400 @@
+recipe,item_id,variant_id,product_id,product_name,status,reviewed_at
+bolognese,bay_leaves,dried,1052567,Cio Foi Dafin 5g,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1050543,Cosmin Foi De Dafin 4g,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1083065,Dll Foi De Dafin 4g,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1014786,Foi Dafin 4gr Galeo,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1077364,Foi Dafin 5 G,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1019641,Foi De Dafin 7.5g Fuchs,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1023817,Foi De Dafin Auchan 4 G,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1041535,Foi De Dafin Kania,approved,2026-12-09T20:13:47
+bolognese,bay_leaves,dried,1429891,Foi De Dafin+20% 6gkamis,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1066528,Galeo Foi Dafin 4.80gr,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1010584,Kamis Foi De Dafin 5,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1443752,Kok Foi De Dafin 5gr,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1019098,Kotany Foi De Dafin 5g,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1377318,Pouce Foi Dafin 10g,approved,2026-12-09T20:13:43
+bolognese,bay_leaves,dried,1377328,Pouce Foi Dafin 4g,approved,2026-12-09T20:13:43
+bolognese,carrot,bag,1079213,Bio Morcovi 1kg,approved,2026-12-09T20:11:36
+bolognese,carrot,bag,1048121,Eco Morcovi Amb 500g Cal1 Imp,approved,2026-12-09T20:11:33
+bolognese,carrot,loose,1013600,Morcovi,approved,2026-12-09T20:11:22
+bolognese,carrot,bag,1387665,Morcovi 2kg,approved,2026-12-09T20:11:35
+bolognese,carrot,bag,1017769,Morcovi Cas. 600g,approved,2026-12-09T20:11:27
+bolognese,carrot,bag,1052489,Morcovi Fcc 1kg Ro,approved,2026-12-09T20:11:29
+bolognese,carrot,bag,1257816,"Morcovi Filiera Auchan, 1 Kg",approved,2026-12-09T20:11:32
+bolognese,carrot,loose,1005199,Morcovi Import,approved,2026-12-09T20:11:32
+bolognese,carrot,loose,1462989,Morcovi Multicolor 5,approved,2026-12-09T20:11:24
+bolognese,carrot,loose,1005204,Morcovi Ro***,approved,2026-12-09T20:11:23
+bolognese,carrot,loose,1005205,Morcovi Vrac,approved,2026-12-09T20:11:23
+bolognese,carrot,loose,1181567,"Morcovi, Pret/Legatura",approved,2026-12-09T20:11:33
+bolognese,carrot,bag,1349313,Np Eco Morcovi 500g Cal1 Imp,approved,2026-12-09T20:11:37
+bolognese,carrot,loose,1386040,Gust Ro Morcovi Cal2,rejected,2026-12-09T20:11:27
+bolognese,celery,stalk,1081960,Apio,approved,2026-12-09T20:11:08
+bolognese,celery,root,1347531,Gust Ro Telina Cal1,approved,2026-12-09T20:22:51
+bolognese,celery,root,1078091,Telina,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009548,Telina Cal1 Imp,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009553,Telina Radacina Fcc Ro,approved,2026-12-09T20:22:51
+bolognese,celery,root,1053128,Telina Radacina Fcc Ro,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009554,Telina Radacina Import,approved,2026-12-09T20:22:51
+bolognese,celery,root,1075004,Telina Radacina Import,approved,2026-12-09T20:22:51
+bolognese,celery,root,1351668,Telina Radacina Kg F,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009556,Telina Radacina Ro,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009557,Telina Radacina Vrac,approved,2026-12-09T20:22:51
+bolognese,celery,root,1009558,"Telina, Vrac",approved,2026-12-09T20:22:51
+bolognese,celery,stalk,1027072,Telina Ramuri,rejected,2026-12-09T20:11:16
+bolognese,dark_chocolate,bar,1014796,Choco'La Ciocolata Amaruie 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1061618,Ciocolata Amaruie Fin Carre,approved,2026-12-09T20:14:33
+bolognese,dark_chocolate,bar,1012106,Ciocolata Amaruie Fin Carre,approved,2026-12-09T20:14:34
+bolognese,dark_chocolate,bar,1411778,Ciocolata Neagra -,approved,2026-12-09T20:14:31
+bolognese,dark_chocolate,bar,1117450,"Ciocolata Neagra 72% Cacao Auchan, 100 G",approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1090968,"Ciocolata Neagra Auchan Cu 85% Substanta Uscata De Cacao, 100 G",approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1086604,"Ciocolata Neagra Milete Ltd. Cu Merisoare, Stevie 80 G",approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1061407,Ciocolata Neagra Milete Ltd. Cu Stevie 80 G,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1087819,"Ciocolata Neagra Milka Cu Bucati De Cacao, 85 G",approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1018489,Ciocolata Poiana Amaruie 90 G,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1014106,Dr. Oetker Glazura Ciocolata Neagra 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1070258,Eco Ciocolata Amaruie Cu 71% Cacao 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1424138,Ferrero Rocher Ciocolata Neagra 70% 90g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1109980,Jubileu Ciocolata Neagra Cu Lime Si Ardei Iute100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1447709,K-Gold Ciocolata Amaruie 85% 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1019102,Kandia Ciocolata Amaruie 40% 80g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1015288,Kandia Ciocolata Amaruie 50% 80g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1114639,Katy Ciocolata Amaruie 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1055493,Klc Bucati De Ciocolata Amaruie 100 G,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1094325,Klc Ciocolata Amaruie Frt 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1108162,Klc Fulgi De Ciocolata Neagra100g.Fair T,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1011001,Merci Ciocolata Amaruie 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1411305,Milka Ciocolata Neagra 90g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1351233,Milly Ciocolata Neagra 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1446044,Nos*Tableta Ciocolata Neagra 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1312896,Roshen Ciocolata Neagra 56% Cacao 85g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1011014,Roshen Ciocolata Neagra 70% 90g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1312897,Roshen Ciocolata Neagra 80% Cacao 85g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1017457,Roshen Ciocolata Neagra Aerata 80g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1019455,"Snacks Toortitzi Glazurati Cu Ciocolata Neagra, 80g",approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1462997,Talent Tableta Ciocolata Neagra100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1274329,Torras Ciocolata Neagra Proteinesoia100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1427256,Vanini Ciocolata Neagra 100% 90g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1094326,Villars Ciocolata Neagra 72% 100g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1041647,Vivani Bio Ciocolata Neagra Panama 80g,approved,2026-12-09T20:14:29
+bolognese,dark_chocolate,bar,1411286,Yummy Tableta Ciocolata Neagra 85g,approved,2026-12-09T20:14:29
+bolognese,garlic,net,1015002,Bio Usturoi 150g,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1349322,Np Eco Usturoi 150g Imp,approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1048272,Usturoi,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1095860,Usturoi 250g,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1436999,Usturoi 500g Fll,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1031076,"Usturoi Eco, 150g",approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1093630,"Usturoi Eco, Bucata",approved,2026-12-09T20:14:38
+bolognese,garlic,net,1310288,Usturoi Gust Ro 250g,approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1143164,Usturoi Gust Ro Cal1,approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1009864,Usturoi Ro,approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1343987,Usturoi Romanesc Kg,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1048684,"Usturoi Romanesc, 500g",approved,2026-12-09T20:14:38
+bolognese,garlic,net,1021795,Usturoi Romania 250g,approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1009868,Usturoi Vrac,approved,2026-12-09T20:14:38
+bolognese,garlic,net,1362397,"Usturoi, Plasa 500 Gr",approved,2026-12-09T20:14:38
+bolognese,garlic,loose,1323944,Usturoi Spring Viole,rejected,2026-12-09T20:14:43
+bolognese,minced_meat,mixed,1124750,"Carne Tocata Diana, Amestec, 1 Kg",approved,2026-12-09T20:12:52
+bolognese,minced_meat,mixed,1468742,Carne Tocata Porc Vita Ls,approved,2026-12-09T20:12:51
+bolognese,minced_meat,mixed,1018543,Crf Lp Carne Tocata Amestec 500g,approved,2026-12-09T20:12:46
+bolognese,minced_meat,mixed,1293341,Ferma Din Deal Carne Tocata Amestec 500g,approved,2026-12-09T20:12:45
+bolognese,minced_meat,mixed,1066418,Ferma Din Deal Carne Tocata Amestec 900g Atm,approved,2026-12-09T20:12:48
+bolognese,minced_meat,mixed,1002946,Gr Carne Tocata Amestec,approved,2026-12-09T20:12:49
+bolognese,minced_meat,mixed,1002947,Gr Carne Tocata Amestec Sg,approved,2026-12-09T20:12:50
+bolognese,minced_meat,mixed,1072844,Hb Carne Tocata Amestec 500g,approved,2026-12-09T20:12:46
+bolognese,onion,bag,1248444,Bio Ceapa Galbena 50,approved,2026-12-09T20:12:30
+bolognese,onion,bag,1445766,Ceapa Alba,approved,2026-12-09T20:12:18
+bolognese,onion,bag,1022875,"Ceapa Alba, 500 G",approved,2026-12-09T20:12:39
+bolognese,onion,bag,1019459,"Ceapa Eco, 750g",approved,2026-12-09T20:12:25
+bolognese,onion,loose,1063680,Ceapa Galbena,approved,2026-12-09T20:11:44
+bolognese,onion,bag,1449080,Ceapa Galbena,approved,2026-12-09T20:12:36
+bolognese,onion,bag,1068310,Ceapa Galbena 1kg Crf Ro,approved,2026-12-09T20:12:07
+bolognese,onion,bag,1244463,Ceapa Galbena 1kg Fcc Ro,approved,2026-12-09T20:12:08
+bolognese,onion,bag,1244464,Ceapa Galbena 2kg Fcc Ro,approved,2026-12-09T20:12:31
+bolognese,onion,bag,1252423,Ceapa Galbena 2kg Fi,approved,2026-12-09T20:12:19
+bolognese,onion,bag,1252445,Ceapa Galbena Fileu 500g,approved,2026-12-09T20:12:13
+bolognese,onion,loose,1000514,Ceapa Galbena Import,approved,2026-12-09T20:11:55
+bolognese,onion,loose,1337861,Ceapa Galbena Kg,approved,2026-12-09T20:12:09
+bolognese,onion,loose,1124234,Ceapa Galbena Kg Pm,approved,2026-12-09T20:12:40
+bolognese,onion,bag,1150175,"Ceapa Galbena La Plasa, 2 Kg",approved,2026-12-09T20:12:28
+bolognese,onion,bag,1159883,"Ceapa Galbena La Plasa, 500g",approved,2026-12-09T20:12:20
+bolognese,onion,bag,1464135,Ceapa Galbena Pls.3kg,approved,2026-12-09T20:12:35
+bolognese,onion,loose,1387871,Ceapa Galbena Ro,approved,2026-12-09T20:11:48
+bolognese,onion,loose,1000517,Ceapa Galbena Vrac,approved,2026-12-09T20:11:49
+bolognese,onion,loose,1000518,"Ceapa Galbena, Vrac",approved,2026-12-09T20:11:45
+bolognese,onion,bag,1346655,Ceapa Rosie 1kg Fll,approved,2026-12-09T20:12:11
+bolognese,onion,bag,1040942,Eco Ceapa Galbena Amb 750g Cal1 Imp,approved,2026-12-09T20:12:39
+bolognese,onion,loose,1365540,Gust Ro Ceapa Galbena Cal2,approved,2026-12-09T20:11:52
+bolognese,onion,bag,1349319,Np Eco Ceapa Galbena 750g Imp,approved,2026-12-09T20:12:42
+bolognese,onion,loose,1102531,Ceapa De Apa,rejected,2026-12-09T20:12:12
+bolognese,onion,loose,1463523,Ceapa De Apa Filier,rejected,2026-12-09T20:12:32
+bolognese,onion,loose,1016310,Ceapa De Apa Kg,rejected,2026-12-09T20:12:26
+bolognese,onion,loose,1000508,Ceapa De Apa Vrac,rejected,2026-12-09T20:12:21
+bolognese,onion,loose,1042028,Ceapa Rosie,rejected,2026-12-09T20:12:03
+bolognese,onion,loose,1000519,Ceapa Rosie,rejected,2026-12-09T20:12:07
+bolognese,onion,bag,1186485,Ceapa Rosie 1kg Crf Imp,rejected,2026-12-09T20:12:14
+bolognese,onion,bag,1255152,Ceapa Rosie 1kg Fcc Ro,rejected,2026-12-09T20:12:15
+bolognese,onion,bag,1370788,Ceapa Rosie 500 Gr,rejected,2026-12-09T20:12:29
+bolognese,onion,loose,1000523,Ceapa Rosie De Apa Ro,rejected,2026-12-09T20:12:17
+bolognese,onion,loose,1000524,"Ceapa Rosie De Apa, Vrac",rejected,2026-12-09T20:12:21
+bolognese,onion,loose,1000527,Ceapa Rosie Ro,rejected,2026-12-09T20:11:59
+bolognese,onion,loose,1000528,Ceapa Rosie Vrac,rejected,2026-12-09T20:12:00
+bolognese,onion,loose,1000529,"Ceapa Rosie,Vrac",rejected,2026-12-09T20:12:04
+bolognese,onion,loose,1145543,Eco Ceapa Rosie 500r,rejected,2026-12-09T20:12:33
+bolognese,onion,loose,1422476,Gust Ro Ceapa De Apa Cal1,rejected,2026-12-09T20:12:23
+bolognese,parsley,dried,1015359,Cosmin Patrunjel 8g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1039540,Dll Patrunjel 10g,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1322865,Eco Patrunjel 300 Gl,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1394251,Elis Patrunjel 8g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1028495,Frunze De Patrunjel Galeo 10g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1013362,Frunze Patrunjel 8gr Kamis,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1080069,Fuchs Patrunjel Maruntit La Plic 12g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1061597,Klc Patrunjel Maruntit 10 G,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1443754,Kok Patrunjel 10g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1117447,Kook'S Patrunjel 8g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1023266,Kotanyi Patrunjel Uscat Plic 7g,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1172803,Mega Patrunjel 250g Cal1 Ro,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1281110,Patrunjel 300g Filie,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1071603,"Patrunjel Auchan, 8g",approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1457839,Patrunjel Fresh 30g,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1037077,Patrunjel Frunze,approved,2026-12-09T20:14:14
+bolognese,parsley,fresh,1194905,Patrunjel Gust Ro Cal1,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1412863,Patrunjel Kania,approved,2026-12-09T20:14:12
+bolognese,parsley,fresh,1015430,Patrunjel Legatura,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1388937,Patrunjel Legatura F,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1076464,Patrunjel Maruntit 7g,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1043851,"Patrunjel Romanesc, Pret/Legatura",approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1049099,Patrunjel Verde,approved,2026-12-09T20:14:10
+bolognese,parsley,fresh,1042159,Patrunjel Verde Supermarket Ro,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1377327,Pouce Patrunjel 8g,approved,2026-12-09T20:14:10
+bolognese,parsley,dried,1464193,Verdeturi Taiate Patrunjel 60,approved,2026-12-09T20:14:10
+bolognese,red_wine,bottle,1401669,Appassimento 40 Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1360604,Aristocrat Vin Rosu Demisec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1373726,Badgers Creek Vin Rosu Sec Cupaj 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1416499,Barriquello Saperavi Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1416289,Bravoure Cabernet-Merlot-Shiraz Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1416288,Bravoure Cabernet-Merlot-Shiraz Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:24
+bolognese,red_wine,bottle,1361166,Budureasca Vin Caber Sauv Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1385923,Cabernet De Minis Reserva 2014 Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468945,Calon Segur Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1398148,Casa La Tenca Cab Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1378297,Castel Vinum Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1380680,Castillo De Logrono Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361675,Cecchi Vin Chianti Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361683,Ceptura Vin Syrah Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468572,Chateau Canon Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468574,Chateau Siran Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1386583,Chateau Thibault Bordeaux Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1401667,Chianti La Fortezza Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361886,Corcova Reserve Vin Syrah Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1410225,Domeniul Cazaclii Sauvignon Vin Rosu Sec 0.75 Lt,approved,2026-12-09T20:14:24
+bolognese,red_wine,bottle,1360749,Eclipse Cupaj Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1393870,Gramofon Vin Rosu Merlot Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1025770,Individo Saperavi Vin Rosu 13.5% Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1376908,La Chenade Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468573,Lafleur Roy Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1380036,Luis Gurpegui Tempranillo Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468576,Mazzei Concerto Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468577,Mazzei Siepi Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1360977,Murfatlar Vin Rosu Cab Sauvig Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361684,Negru De Ceptura Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1377690,Nostalgia Feteasca Neagra Vin Rosu Demisec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1382822,Nt Cuvee 21 Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1071520,Nviolet Cabernet Sauvignon Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1429248,Old Oak Vin Rosu Sec Merlot 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1398126,Pasquier Desvignes Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361869,Petit Matei Vin Merlot Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1468947,Petit Village Vin Rosu Sec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1416291,Piatra Neagra Merlot Saperavi Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1401668,Primitivo 40 Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361640,Purcari 1827 Vin Merlot Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1024285,Purcari 1827 Vin Rosu Sec 0.750l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361670,Purcari 1827 Vin Rosu Sec 0.750l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361693,Purcari 1827 Vin Rosu Shiraz Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361689,Purcari Vin Feteasca Ngr Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361688,Purcari Vin Malbec Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1444006,Rara Neagra Vin Rosu Sec,approved,2026-12-09T20:14:22
+bolognese,red_wine,bottle,1017137,Satyr Vin Rosu Demisec 0.75l 14%,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361971,Sceptrus Vin Rosu Cupaj Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1385156,Selection - Feteasca Neagra Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1379160,Statornic Merlot Vin Rosu Demisec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1369308,Taverna Vin Rosu Demisec 750ml,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1109147,Tomai Cabernet Vin Rosu Demisec 1 L,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1252465,Tradicion De Aresan Vin Rosu Sec Cupaj 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1373199,Vecchio Marone Vin Rosu Sec Primitivo 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1053532,"Vin Rosu Sec New Vintage, Feteasca Neagra 0.75 L",approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1023482,"Vin Rosu Sec Rotenberg, Merlot 0.75 L",approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1384095,Vivaldi Corvina Veronese Vin Rosu Sec 0.75l,approved,2026-12-09T20:14:18
+bolognese,red_wine,bottle,1361118,Budureasca Vin Rosu Caber Sauv Sec 0.187,rejected,2026-12-09T20:22:51
+bolognese,red_wine,bottle,1369791,Upside Pinot&Fet.Neg Vin Rosu Sec 0.25ls,rejected,2026-12-09T20:22:51
+bolognese,rosemary,dried,1040361,Cosmin Rozmarin Maruntit 10g,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1046862,Fuchs Rozmarin Maruntit 15g,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1038639,Galeo Rozmarin 10g,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1025244,Kamis Rozmarin 10g,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1048038,Klc Rozmarin 15 G,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1443757,Kok Rozmarin 15 G,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1062924,Kotanyi Rozmarin Tocat 35 G,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1373186,Np Rozmarin 30g,approved,2026-12-09T20:13:51
+bolognese,rosemary,fresh_pot,1035857,"Rozmarin Auchan, 15g",approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1389755,Rozmarin Frunze 20g Classic,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1072898,Rozmarin Kania,approved,2026-12-09T20:13:53
+bolognese,rosemary,dried,1054544,Rozmarin Macinat Kot,approved,2026-12-09T20:13:51
+bolognese,rosemary,dried,1118277,Rozmarin Maruntit 18g,approved,2026-12-09T20:13:51
+bolognese,rosemary,fresh_pot,1039857,Rozmarin Proaspat 30g,approved,2026-12-09T20:13:51
+bolognese,sugar,white,1022253,Bod Zahar Cristal 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1245718,Bunetto Zahar Cristal Alb 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1018779,Coronita Zahar,approved,2026-12-09T20:13:58
+bolognese,sugar,white,1069953,Coronita Zahar 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1366422,Delmario Zahar 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1091523,Derby Zahar 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1037979,Diamant Briliant Zahar 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1432774,Izzi Zahar Cristal Alb 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1108715,Klc Zahar Alb 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1026166,Margaritar Zahar Cristal Alb Rom. 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1093418,Penny Zahar Alb 1 Kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1019586,Polski Cukier Zahar Alb 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1442909,Proxi Zahar Alb 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1443429,Viro Zahar Alb Cristal 1 Kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1083211,Zahar Alb 1kg Carrefour,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1172279,Zahar Alb Cristal 1kg,approved,2026-12-09T20:13:56
+bolognese,sugar,white,1353141,Manufactura Zahar Alb 1500x3g,rejected,2026-12-09T20:22:51
+bolognese,sugar,white,1465305,Zahar Cu Scortisoara 200gdiama,rejected,2026-12-09T20:22:51
+bolognese,thyme,dried,1021700,Cimbru 10g Galeo,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1033690,Cimbru 12 G Galeo,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1041488,Cimbru 14 G Fuchs,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1014204,Cimbru 18 G Galeo,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1038206,Cimbru 40g Cosmin,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1043969,Cimbru 8gr Cosmin,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1012014,"Cimbru Auchan, 8g",approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1389757,Cimbru Frunze 17g Classic,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1034559,Cimbru Kania,approved,2026-12-09T20:14:07
+bolognese,thyme,dried,1097683,Cimbru Maruntit 10 G,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1078150,Cimbru Orlandos 100 G,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1058824,Dll Cimbru 10g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1394252,Elis Cimbru 8g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1022658,Fuchs Cimbru 25 Refill G,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1011120,Galeo Borcanas Cimbru 12g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1014162,Kamis Cimbru 10g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1443748,Kok Cimbru Macinat 10g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1019589,Kook'S Cimbru 8g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1018722,Kotanyi Cimbru Marunt 15g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1124468,Kotanyi Cimbru Maruntit 18 G,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1373185,Np Cimbru 30g,approved,2026-12-09T20:14:06
+bolognese,thyme,dried,1377317,Pouce Cimbru 8g,approved,2026-12-09T20:14:06
+bolognese,tomato_paste,paste,1048211,Alex-Star Pasta Tomate 24% 720 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1099730,Altceva Pasta De Tomate 24% 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1311792,Altceva Pasta Tomate 310 G-24%,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1311839,Altceva Pasta Tomate 400 G-24%,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1311799,Altceva Pasta Tomate 580 G-28%,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1308313,Altceva Pasta Tomate 700 G-24%,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1397687,Casa Gusto Pasta Tomate 24% 700g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1397689,Casa Gusto Pasta Tomate 28% 314g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1013276,Defne Pasta De Tomate 24% 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1036700,Del Monte Pasta De Tomate 28-30% 140g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435295,Delmario Pasta De Tomate 24% 300g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435296,Delmario Pasta De Tomate 24% 400g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435293,Delmario Pasta De Tomate 24% 580g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435297,Delmario Pasta De Tomate 24% 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435292,Delmario Pasta De Tomate 28% 140g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1435294,Delmario Pasta De Tomate 28% 70g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1014934,Ferma Veche Pasta De Tomate 24% 710 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1027764,Giana Pasta De Tomate 140g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1037051,Giana Pasta De Tomate 70g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1024388,Gradina Bunicii Pasta De Tomate 24% 720g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1205245,Gradina Bunicii Pasta Tomate 28% Borcan 310g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1308995,Gustona Pasta De Tomate 24% 140g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1377704,Gustona Pasta De Tomate 28% 200g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1033407,Home Garden Pasta De Tomate30% 930g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1018583,Klc Pasta De Tomate 24 % 720 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1379303,Klc Pasta De Tomate 28% 190 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1034631,Klc Pasta De Tomate 28% 310g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1013514,Klc Pasta Tomate 140 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1046143,Klc Pasta Tomate 70 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1405270,Lfb Pasta De Tomate 28% 310g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1020038,Mandy Pasta De Tomate 200g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1036219,Olympia Pasta Tomate 28% 314g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1022092,Olympia Pasta Tomate 28% 585g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1024168,Olympia Pasta Tomate 28% 585g+20%,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1026759,Pasta De Tomate 24% 155g Sulta,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1103620,Pasta De Tomate 24% 314 Ml,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1043774,Pasta De Tomate 28% 700g Sera,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1031626,Pasta De Tomate 720 Ml Giana,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1053112,Pasta De Tomate 720g Ddr,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1083144,Pasta De Tomate Freshona,approved,2026-12-09T20:13:31
+bolognese,tomato_paste,paste,1024002,"Pasta De Tomate Sultan, Concentratie 24%, 70 G",approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1023249,"Pasta De Tomate Sultan, Concentratie 24%, 720 G",approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1383982,Pasta De Tomate Tip 28.Tub Baresa,approved,2026-12-09T20:13:32
+bolognese,tomato_paste,paste,1108366,Pasta Tomate 180g Home Garden,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1012481,Pasta Tomate 190gr Sultan,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1017099,Pasta Tomate 24% 310g Crf,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1082237,Pasta Tomate 24% 720g Crf,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1074547,Pasta Tomate 24%Cut.400g Crf,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1023756,Pasta Tomate 28 Brix 140g Freshona,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1023562,Pasta Tomate 30 Brix 200g Chira,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1206953,Proxi Pasta De Tomate 24% Conserva 400 G,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1118412,Proxi Pasta De Tomate 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1082370,Proxi Pasta Tomate 300g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1387378,Pt Tine De La Penny Pasta Tomate 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1043489,Regal Sos Cu Pasta De Tomate 380g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1016778,Regal Sos Cu Pasta De Tomate 540g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1356696,Rossa Pasta Tomate 70g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1012356,Sultan Pasta De Tomate 24% 310g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1029475,Sultan Pasta De Tomate Conserva 24% 800g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1396064,Univer Pasta De Tomate 23-25% 70g,approved,2026-12-09T20:13:25
+bolognese,tomato_paste,paste,1231091,Valenii De Munte Pasta Tomate 310g,approved,2026-12-09T20:13:25
+bolognese,tomato_sauce,plain,1274190,Bio Rosii Tocate 6 Brix Baresa,approved,2026-12-09T20:13:10
+bolognese,tomato_sauce,plain,1397679,Casa Gusto Rosii Tocate 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1432218,Cirio Finissima Pulpa De Rosii Super Fina 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1054235,Cirio Passata Brick 3x200g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1028906,Cirio Pulpa De Rosii 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1010324,Cirio Rosii Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1390283,Cirio Rosii Organice Tocate 390 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1031268,Cirio Sos De Rosii Basilico 420g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1024773,Cirio Sos De Rosii Napoletan 420g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1043262,Dawtona Rosii Intregi Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1118102,Dawtona Rosii Taiate Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1081054,Ferma Veche Passata Rustica 690 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1022184,Giana Rosii Taiate Decojite In Suc 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1094893,Gr Rosii Tocate 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1385380,Gradena Rosii Decojite Cuburi 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1385379,Gradena Rosii Decojite Intregi 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1307783,Gustona Passata 500g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1308997,Gustona Rosii Decojite In Suc 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1308996,Gustona Rosii Decojite Tocate 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1409654,Hb Rosii Tocate 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1087195,Home Gard Rosii Decojite Taiate400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1159933,Klc Rosii Decojite 425ml,approved,2026-12-09T20:13:07
+bolognese,tomato_sauce,plain,1372788,Klc Rosii Tocate Plante Aromatice400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1053742,Kyknos Rosii Pruna Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1022706,Mazza Rosii Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1439513,Nobile Rosii Passata Bio 690 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1441579,Passata Auchan 500 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1026035,Passata Di Pomodoro 680g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1022882,Passata Rosii 500 Ml,approved,2026-12-09T20:13:13
+bolognese,tomato_sauce,plain,1057625,Passata Rustica 690g Carrefour,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1025644,Podravka Bio Tomate Passata 690g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1060883,Podravka Bio Tomate Rosii Decojite400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1301307,Pulpa De Rosii 400g Valfrutta,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1359876,Pulpa Rosii 400g Mazza,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1021837,Raureni Rosii Tocate Taranesti 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1244337,Rosii Amata Decojite Intregi 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1015878,Rosii Amata Taiate Cuburi 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1034537,Rosii Bucati Decojite Gaston 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1407040,Rosii Dec.Tocate Bio 400g Biov,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1319973,Rosii Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1407038,Rosii Decojite Bio 400g Biover,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1107191,Rosii Decojite Freshona,approved,2026-12-09T20:13:07
+bolognese,tomato_sauce,plain,1078476,Rosii Intregi Decojite Gaston 400 G,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1097694,Rosii Tocate 6 Brix 400g Freshona,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1228524,Rosii Tocate 690g Drag De Roma,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1148110,Rosii Tocate 700 Gr Olympia,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1316028,Rosii Tocate Condim. Baresa,approved,2026-12-09T20:13:05
+bolognese,tomato_sauce,plain,1466055,Rosii Tocate Taranesti Camara Noastra,approved,2026-12-09T20:13:10
+bolognese,tomato_sauce,plain,1021960,San Fabio Rosii Decojite In Suc 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1037745,San Fabio Rosii Taiate 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1022906,San Fabio Sos De Rosii Clasic 680g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1348573,San Fabio Sos De Rosii Clasic 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1108864,San Fabio Sos De Rosii Rustic 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1255087,"Sos De Rosii Pasate Eco Harmonica, 680 G",approved,2026-12-09T20:13:16
+bolognese,tomato_sauce,plain,1159875,V.M. Rosii Cuburi Decojite 400g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1267162,Vdr Rosii Tocate 700g,approved,2026-12-09T20:12:57
+bolognese,tomato_sauce,plain,1087208,Vesu Rosii Tocate Eo F. Glut. 400g,approved,2026-12-09T20:12:57
