@@ -1,0 +1,4 @@
+# Normalize line endings in the repo; keep saved server responses byte-exact.
+* text=auto eol=lf
+tests/fixtures/** -text
+*.pem text eol=lf

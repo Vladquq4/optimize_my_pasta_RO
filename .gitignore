@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and private config (your home location lives here)
+.env
+config.local.yaml
+
+# Local data (data/matches.csv IS versioned)
+data/*.db
+data/*.db-*
+logs/

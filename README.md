@@ -1,0 +1,149 @@
+# optimize_my_pasta_RO
+
+Where should you drive to buy everything for a spaghetti bolognese, and is it worth visiting more than one supermarket?
+
+Given a start point anywhere in Romania, this tool finds three shopping plans for a recipe's ingredient list:
+
+- **Cheapest**: the lowest total cost, groceries plus fuel, across any number of stores.
+- **Fastest**: the shortest total time: driving, parking and time spent in each store.
+- **Balanced**: the best trade-off between the two, with a slider for what your time is worth.
+
+It also tracks which chains put these ingredients on sale most often, using its own daily price history.
+
+Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
+
+> **Status:** early development, a university project.
+> Done: project setup (Phase 0) and the price-service client (Phase 1).
+> Next: product matching, the daily price collector, routing, the optimizer, sales analytics and a web app.
+
+---
+
+## How to run
+
+### 1. Requirements
+
+- Windows, macOS or Linux.
+- [Git](https://git-scm.com/downloads).
+- [uv](https://docs.astral.sh/uv/), the Python package manager. You don't need to install Python yourself: uv downloads the right version (3.12).
+
+Install uv with one of these:
+
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+If you already have Python, `pip install uv` works too.
+
+### 2. Get the code and install
+
+```bash
+git clone https://github.com/Vladquq4/optimize_my_pasta_RO.git
+cd optimize_my_pasta_RO
+uv sync
+```
+
+`uv sync` creates a `.venv` folder with Python 3.12 and every dependency. Run commands with `uv run <command>`; you never need to activate the environment yourself.
+
+### 3. Set your start point (optional)
+
+By default, plans start from Piața Victoriei in central Timișoara. To start from your own address, create a private config file:
+
+```bash
+cp config.local.example.yaml config.local.yaml     # works in PowerShell too
+```
+
+Then edit `start` in `config.local.yaml` with your coordinates. To get them, right-click a spot in Google Maps and click the numbers at the top of the menu. Git ignores `config.local.yaml`, so your address is never committed. Any setting from `config.yaml` can be overridden the same way.
+
+### 4. API key (needed from Phase 4, routing)
+
+```bash
+cp .env.example .env
+```
+
+Put a free [OpenRouteService](https://openrouteservice.org/dev/#/signup) key in `.env`. Git ignores this file too.
+
+### 5. Commands
+
+Check that the configuration and the recipe load:
+
+```bash
+uv run bolo config
+```
+
+Ask the price service what it sees around a point. It lists the chains and every supermarket within the radius, the local petrol price, and saves the raw responses:
+
+```bash
+uv run bolo probe                                   # around your configured start point
+uv run bolo probe --from 44.4268,26.1025 --uat Bucuresti --buffer 2000   # anywhere in Romania
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--from LAT,LON` | the point to search around | `start` in your config |
+| `--uat NAME` | city or commune to look up | `Timisoara` |
+| `--buffer M` | search radius in metres (max 5000) | `3000` |
+| `--term WORD` | catalog search word for the probe products | `zahar` |
+
+> **Note:** `bolo probe` writes its raw responses into `tests/fixtures/monitorul/`, which the tests use. Only commit them if they were probed from a public place, not from your home.
+
+> **Run it from a home connection.** The price service refuses connections from cloud servers, datacenters and many VPNs. The price collector (Phase 3) is meant to run on your own laptop or a Raspberry Pi at home. If you see `TLS handshake refused`, switch off the VPN or run it from home.
+
+### 6. Tests and code checks
+
+```bash
+uv run pytest            # unit tests; offline, they use saved responses
+uv run ruff check .      # lint
+uv run ruff format .     # auto-format
+```
+
+---
+
+## Configuration
+
+| File | Committed? | What it holds |
+|---|---|---|
+| `config.yaml` | yes | defaults: search radius, max stops, car consumption, fallback fuel price, in-store time per store type, value of time, chains, data-source settings |
+| `config.local.yaml` | **no** | your private overrides, such as your start point and reference stores |
+| `recipes/bolognese.yaml` | yes | the shopping list: 14 items, Romanian search terms, which products count, and how each is priced |
+| `.env` | **no** | API keys |
+
+Recipes are plain YAML, so another dish needs a new file in `recipes/`, not new code.
+
+## How the data source behaves
+
+Learned from real responses, and handled by the code:
+
+- A single store query returns **at most 50 stores**. In a city, one chain can fill that alone (Profi has more than 50 stores within 3 km of central Timișoara). The client queries one chain at a time and warns when a reply hits the cap.
+- Product names have **no diacritics** ("Zahar", not "Zahăr"), so all matching normalizes text first.
+- The service keeps **no price history**. The collector takes daily snapshots, and the sales analysis runs on them.
+- The server sends an **incomplete TLS certificate chain**. The missing public intermediate certificate ships in `src/bolo/sources/certs/`, and verification stays on.
+
+## Project layout
+
+```
+src/bolo/
+  config.py            typed config and recipe models (pydantic)
+  cli.py               the `bolo` command
+  text.py              text normalization (diacritics, case)
+  sources/
+    http.py            rate-limited HTTP client with retries
+    monitorul.py       Monitorul Prețurilor client and XML parsers
+    probe.py           `bolo probe`
+  matching/            (Phase 2) product matching and review
+  routing/             (Phase 4) drive-time matrices
+  optimizer/           (Phase 5) plans, Pareto front, the three answers
+  api/  web/           (Phase 7) FastAPI backend and Leaflet map
+recipes/bolognese.yaml
+config.yaml
+tests/                 pytest; tests/fixtures/ holds real saved responses
+```
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

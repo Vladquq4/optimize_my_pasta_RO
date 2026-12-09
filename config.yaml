@@ -1,0 +1,118 @@
+# Bolognese Shopping Optimizer: runtime configuration.
+#
+# Nothing in the code assumes a location. `start` is only the DEFAULT start
+# point; any lat/lon in Romania can be passed at run time (CLI --from, POST /plan).
+# Stores are discovered around whatever point is used, never hard-coded.
+
+start:
+  # Public default: Piața Victoriei, central Timișoara. Put your own start point
+  # (e.g. home) in config.local.yaml, which is git-ignored. See config.local.example.yaml.
+  label: Timișoara centre
+  lat: 45.75372
+  lon: 21.22571
+
+search:
+  radius_km: 5.0          # candidate stores around the start point
+  max_stops: 4            # stores per plan
+  stale_after_days: 7     # prices older than this are treated as missing
+
+car:
+  consumption_l_per_100km: 7.0     # city driving
+  fuel_type: benzina_standard      # matched against the Monitorul Gas catalog in Phase 3
+  fallback_fuel_price_lei_per_l: 8.92
+
+value_of_time_lei_per_min: 0.5     # 30 lei/hour; the Balanced slider default
+
+# In-store time overheads per store format (minutes). Calibrate with 3-5 timed trips.
+store_formats:
+  hypermarket: {park_min: 4, base_min: 12, per_item_min: 1}
+  supermarket: {park_min: 2, base_min: 7, per_item_min: 1}
+  proximity:   {park_min: 1, base_min: 4, per_item_min: 1}
+
+# Chains. monitorul_network_id comes from GetRetailNetworks (checked 9 Dec 2026).
+# A store's format = the first format_rule whose text appears in the store name,
+# otherwise default_format (case-insensitive).
+chains:
+  - id: lidl
+    name: Lidl
+    monitorul_network_id: "4055329000008"
+    national_pricing: true         # same price in every Lidl in Romania
+    default_format: supermarket
+    loyalty_card: Lidl Plus
+  - id: profi
+    name: Profi
+    monitorul_network_id: "PROFI"
+    default_format: supermarket
+    format_rules:
+      - {contains: "City", format: proximity}
+      - {contains: "Go", format: proximity}
+      - {contains: "Loco", format: proximity}
+  - id: kaufland
+    name: Kaufland
+    monitorul_network_id: "KAUFLAND"
+    default_format: hypermarket
+    loyalty_card: Kaufland Card
+  - id: auchan
+    name: Auchan
+    monitorul_network_id: "AUCHAN"
+    default_format: hypermarket
+    loyalty_card: MyCLUB Auchan
+    format_rules:
+      - {contains: "My Auchan", format: proximity}
+      - {contains: "Supermarket", format: supermarket}
+  - id: penny
+    name: Penny
+    monitorul_network_id: "PENNY"
+    default_format: supermarket
+    loyalty_card: Penny card
+  - id: mega_image
+    name: Mega Image
+    monitorul_network_id: "5940475870003"
+    default_format: supermarket
+    format_rules:
+      - {contains: "Shop&Go", format: proximity}
+      - {contains: "Shop & Go", format: proximity}
+  - id: carrefour
+    name: Carrefour
+    monitorul_network_id: "5940475006709"
+    default_format: hypermarket
+    format_rules:
+      - {contains: "Market", format: supermarket}
+      - {contains: "Express", format: proximity}
+      - {contains: "Orange", format: proximity}
+  # Phase 8: already covered by Monitorul Prețurilor, off for v1.
+  - id: supeco
+    name: Supeco
+    monitorul_network_id: "SUPECO"
+    enabled: false
+    default_format: supermarket
+  - id: selgros
+    name: Selgros
+    monitorul_network_id: "SELGROS"
+    enabled: false                 # B2B, needs a business card; never ranked by default
+    default_format: hypermarket
+
+sources:
+  monitorul:
+    retail_url: https://monitorulpreturilor.info/pmonsvc/Retail
+    gas_url: https://monitorulpreturilor.info/pmonsvc/Gas
+    max_requests_per_second: 1.0
+    timeout_s: 30
+    max_retries: 4
+    max_buffer_m: 5000
+
+routing:
+  provider: ors                    # ors | osrm
+  osrm_url: http://localhost:5000
+  cache_round_m: 50
+
+collector:
+  times: ["07:30", "18:30"]
+
+database:
+  url: sqlite:///data/bolo.db
+
+# Seed stores: a reference list of stores near your start point, with measured
+# drive times, used to check Phase 1 and Phase 4. Private to each user: put it in
+# config.local.yaml. Not used by the optimizer.
+seed_stores: []

@@ -1,0 +1,12 @@
+# Copy to config.local.yaml (git-ignored) and edit. Values here override config.yaml;
+# nested sections merge, lists replace. Keep private data, like your home, in that file.
+
+start:
+  label: Home
+  lat: 45.0000     # your start point; anywhere in Romania
+  lon: 25.0000
+
+# Optional: stores near your start with measured one-way drive times, used as a
+# sanity check for routing (Phase 4). Chain ids must match config.yaml.
+seed_stores:
+  - {chain: lidl, name: Lidl Example, address: Strada Exemplu 1, lat: 45.0010, lon: 25.0010, drive_km: 0.5, drive_min: 1.5}
