@@ -254,6 +254,15 @@ class StoreOverride(_Strict):
     note: str | None = None
 
 
+class PlanConfig(_Strict):
+    # Recipe items you already have at home; never bought (also: bolo plan --skip).
+    pantry: tuple[str, ...] = ()
+    # After pruning, at most this many stores go into the search (nearest first).
+    max_candidates: Annotated[int, Field(ge=1, le=80)] = 60
+    fuel_radius_km: Positive = 10
+    fuel_max_age_days: Annotated[int, Field(ge=1)] = 14
+
+
 class CollectorConfig(_Strict):
     times: tuple[str, ...] = ("07:30", "18:30")
 
@@ -290,6 +299,7 @@ class AppConfig(_Strict):
     routing: RoutingConfig = RoutingConfig()
     opening_hours: OpeningHoursConfig = OpeningHoursConfig()
     store_overrides: dict[str, StoreOverride] = {}
+    plan: PlanConfig = PlanConfig()
     collector: CollectorConfig = CollectorConfig()
     database: DatabaseConfig = DatabaseConfig()
     seed_stores: tuple[SeedStore, ...] = ()

@@ -23,6 +23,13 @@ car:
 
 value_of_time_lei_per_min: 0.5     # 30 lei/hour; the Balanced slider default
 
+# The optimizer (`bolo plan`).
+plan:
+  pantry: []                       # recipe items you already have, e.g. [sugar, bay_leaves]
+  max_candidates: 60               # stores left after pruning that go into the search
+  fuel_radius_km: 10               # local fuel price: median of stations this close
+  fuel_max_age_days: 14            # older fuel prices -> car.fallback_fuel_price_lei_per_l
+
 # In-store time overheads per store format (minutes). Calibrate with 3-5 timed trips.
 store_formats:
   hypermarket: {park_min: 4, base_min: 12, per_item_min: 1}

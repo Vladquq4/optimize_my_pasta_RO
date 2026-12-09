@@ -13,8 +13,8 @@ It also tracks which chains put these ingredients on sale most often, using its 
 Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
 
 > **Status:** early development, a university project.
-> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2), the daily price collector (Phase 3), and store types, opening hours and driving times (Phase 4).
-> Next: the optimizer, sales analytics and a web app.
+> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2), the daily price collector (Phase 3), store types, opening hours and driving times (Phase 4), and the optimizer with the three answers (Phase 5).
+> Next: sales analytics and a web app.
 
 ---
 
@@ -169,7 +169,36 @@ uv run bolo route to --to 45.7489,21.2087    # drive time from your start point 
 
 - **Where OpenStreetMap data comes from:** the same Romania map file the router uses, in `data/osrm/`. Every `bolo collect` refreshes store details from it automatically. Without Docker, `bolo stores --download` fetches just the map file (~350 MB).
 
-### 9. Tests and code checks
+### 9. Plan the shopping trip
+
+```bash
+uv run bolo plan                                   # from your start point, leaving now
+uv run bolo plan --at "2026-12-12 09:30" --vot 0.25
+uv run bolo plan --from 45.7489,21.2087 --skip sugar,bay_leaves --front
+```
+
+It prints three plans: **Cheapest** (least money), **Fastest** (least time) and **Balanced** (least money + value of time × minutes). For each stop you get the arrival time and what to buy there, with the product and its price.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--from LAT,LON` | start point (and end: plans are round trips) | `start` in your config |
+| `--at 'YYYY-MM-DD HH:MM'` | departure time; stores must be open on arrival | now |
+| `--vot LEI` | what a minute of your time is worth, for Balanced | `0.5` (30 lei/hour) |
+| `--max-stops N` | most stores in one plan | `4` |
+| `--skip ITEM,...` | items you already have (or set `plan.pantry` in config) | none |
+| `--front` | also list every plan no other plan beats on both money and time | off |
+| `--brief` | hide the item lines | off |
+
+How it works:
+
+- **Price per item and store:** the cheapest approved product whose price is under 7 days old. Loose produce costs its price per kg × a typical weight (one onion = 0.15 kg). Products sold per piece or per bunch cost their price. Packaged items cost the whole package. The minced meat is the cheapest combination of packs that reaches 1 kg, or the counter price for 1 kg. A row where the retailer's name has nothing in common with the product is dropped: retailers sometimes report a price under the wrong product.
+- **Fewer stores first:** a store is dropped when another is no farther, sells everything it sells at no higher price, takes no longer inside and is open at least as long. This keeps the nearest store of each chain and price group.
+- **Every plan:** every set of 1 to 4 of the remaining stores, in every visiting order. Each item is bought where it is cheapest among the plan's stores. Money = groceries + fuel for the round trip, at the local petrol price and your car's consumption. Time = driving + parking + time in each store (by store type; `store_formats` in `config.yaml`). A plan counts only if every store is open from arrival until you're done there.
+- **The answers are exact:** the search skips a store set only when an already-found plan is provably at least as cheap and as fast. It takes about half a second for 60 stores; a cold start of the command adds about a second for Python itself.
+
+Shopping more than once at different chains saves money, but costs time: the last line of the output says how many lei per extra hour the cheapest plan saves over the fastest.
+
+### 10. Tests and code checks
 
 ```bash
 uv run pytest            # unit tests; offline, they use saved responses
@@ -183,7 +212,7 @@ uv run ruff format .     # auto-format
 
 | File | Committed? | What it holds |
 |---|---|---|
-| `config.yaml` | yes | defaults: search radius, max stops, car consumption, fallback fuel price, in-store time per store type, value of time, chains with their format rules and typical hours, routing, holidays, data-source settings |
+| `config.yaml` | yes | defaults: search radius, max stops, car consumption, fallback fuel price, in-store time per store type, value of time, pantry items, chains with their format rules and typical hours, routing, holidays, data-source settings |
 | `config.local.yaml` | **no** | your private overrides: start point, reference stores, store corrections |
 | `recipes/bolognese.yaml` | yes | the shopping list: 14 items, Romanian search terms, which products count, and how each is priced |
 | `.env` | **no** | API keys |
@@ -221,7 +250,11 @@ src/bolo/
   sources/osm.py       OpenStreetMap shops: local map file or Overpass, matched to stores
   routing/             drive-time matrices: OSRM, OpenRouteService, estimate; cache;
                        `bolo route`, `bolo osrm` (Docker setup)
-  optimizer/           (Phase 5) plans, Pareto front, the three answers
+  optimizer/
+    prices.py          cost of each item at each store (pack, loose, weight target)
+    engine.py          pruning, the search, Pareto front, Cheapest/Fastest/Balanced
+    planner.py         database + router -> plans (`bolo plan`)
+    report.py          the printed plans
   api/  web/           (Phase 7) FastAPI backend and Leaflet map
 recipes/bolognese.yaml
 config.yaml

@@ -403,6 +403,53 @@ def _cmd_osrm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_plan(args: argparse.Namespace) -> int:
+    from bolo.db import connect, db_path
+    from bolo.optimizer.planner import make_plans
+    from bolo.optimizer.report import format_result
+    from bolo.routing import RoutingError, make_router
+
+    cfg = load_config()
+    recipe = load_recipe(args.recipe)
+    at = GeoPoint.parse(args.at) if args.at else cfg.start
+    label = "custom point" if args.at else cfg.start.label
+    depart = _parse_when(args.when)
+    skip = [s.strip() for s in (args.skip or "").split(",") if s.strip()]
+    known = {i.id for i in recipe.items}
+    unknown = sorted(set(skip) - known)
+    if unknown:
+        print(f"unknown items {unknown}; recipe items: {sorted(known)}", file=sys.stderr)
+        return 1
+    vot = cfg.value_of_time_lei_per_min if args.vot is None else args.vot
+    conn = connect(db_path(cfg))
+    try:
+        router = make_router(cfg, conn, args.provider)
+        result, report = make_plans(
+            conn, cfg, recipe, router, at=at, depart=depart, value_of_time=vot,
+            max_stops=args.max_stops, radius_km=args.radius, skip=skip,
+        )  # fmt: skip
+    except RoutingError as exc:
+        print(f"routing failed: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        conn.close()
+    if report.stores_in_radius == 0:
+        print("No stores in the database around this point. Run: uv run bolo collect --from ...")
+        return 1
+    print(
+        format_result(
+            result,
+            report,
+            label=label,
+            depart=depart,
+            value_of_time=vot,
+            items=not args.brief,
+            front=args.front,
+        )  # fmt: skip
+    )
+    return 0 if result.cheapest is not None else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         # Windows pipes default to cp1252: never crash on a store name with ă or ț.
@@ -500,6 +547,23 @@ def main(argv: list[str] | None = None) -> int:
     p_osrm.add_argument("--region", default=None, help="Geofabrik path (default: config)")
     p_osrm.add_argument("--force", action="store_true", help="re-prepare the routing data")
     p_osrm.set_defaults(func=_cmd_osrm)
+
+    p_plan = sub.add_parser("plan", help="the cheapest, fastest and balanced shopping plans")
+    p_plan.add_argument("--from", dest="at", metavar="LAT,LON", help="default: config start")
+    p_plan.add_argument(
+        "--at", dest="when", metavar="'YYYY-MM-DD HH:MM'", help="departure time (default: now)"
+    )
+    p_plan.add_argument(
+        "--vot", type=float, help="value of time, lei per minute (default: config, 0.5)"
+    )
+    p_plan.add_argument("--max-stops", type=int, help="most stores per plan (default: 4)")
+    p_plan.add_argument("--radius", type=float, help="km (default: search.radius_km)")
+    p_plan.add_argument("--skip", metavar="ITEM,ITEM", help="items you already have")
+    p_plan.add_argument("--provider", choices=["osrm", "ors", "estimate"])
+    p_plan.add_argument("--recipe", default="bolognese")
+    p_plan.add_argument("--brief", action="store_true", help="hide the item lines")
+    p_plan.add_argument("--front", action="store_true", help="also list the Pareto front")
+    p_plan.set_defaults(func=_cmd_plan)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
