@@ -151,6 +151,107 @@ def _cmd_review(args: argparse.Namespace) -> int:
     return 0
 
 
+def _setup_collect_logging(quiet: bool) -> None:
+    """Log to logs/collect.log (rotating) and, unless quiet, to the terminal."""
+    from logging.handlers import RotatingFileHandler
+
+    from bolo.config import PROJECT_ROOT
+
+    logs = PROJECT_ROOT / "logs"
+    logs.mkdir(exist_ok=True)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    root = logging.getLogger()
+    for handler in list(root.handlers):  # replace the default console handler
+        root.removeHandler(handler)
+    root.setLevel(logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # no per-request URLs in logs
+    file_handler = RotatingFileHandler(
+        logs / "collect.log", maxBytes=1_000_000, backupCount=5, encoding="utf-8"
+    )
+    file_handler.setFormatter(fmt)
+    root.addHandler(file_handler)
+    if not quiet and sys.stderr is not None:  # pythonw has no console
+        console = logging.StreamHandler()
+        console.setFormatter(logging.Formatter("  ... %(message)s"))
+        root.addHandler(console)
+
+
+def _cmd_collect(args: argparse.Namespace) -> int:
+    from bolo.collector import collect, collect_with_retries
+    from bolo.db import connect, db_path
+    from bolo.matching.decisions import Status, load_decisions
+    from bolo.sources.http import FetchError, SourceBlockedError
+    from bolo.sources.monitorul import MonitorulClient
+
+    _setup_collect_logging(args.quiet)
+    log = logging.getLogger("bolo.collect")
+    cfg = load_config()
+    approved = [d for d in load_decisions().values() if d.status is Status.APPROVED]
+    if not approved:
+        log.error("no approved products in data/matches.csv; run bolo match and bolo review")
+        return 1
+    at = GeoPoint.parse(args.at) if args.at else cfg.start
+    label = args.label or ("custom point" if args.at else cfg.start.label)
+    conn = connect(db_path(cfg))
+
+    def run():
+        with _monitorul_http() as http:
+            client = MonitorulClient(cfg.sources.monitorul, http)
+            return collect(conn, cfg, client, approved, at=at, label=label, radius_km=args.radius)
+
+    log.info("collecting %d approved products around %s", len(approved), label)
+    try:
+        stats = collect_with_retries(run, attempts=args.attempts, wait_s=args.retry_wait)
+    except (SourceBlockedError, FetchError) as exc:
+        log.error("collection failed after %d attempts: %s", args.attempts, exc)
+        return 2
+    finally:
+        conn.close()
+    log.info(
+        "%s: %d stores, %d prices (%d new, %d stale), %d fuel prices, %d requests%s",
+        stats.status,
+        stats.stores,
+        stats.prices_seen,
+        stats.prices_new,
+        stats.stale,
+        stats.fuel_prices,
+        stats.requests,
+        f"; problems: {'; '.join(stats.errors + stats.capped)}"
+        if stats.errors or stats.capped
+        else "",
+    )
+    return 0 if stats.status != "failed" else 2
+
+
+def _cmd_status(args: argparse.Namespace) -> int:
+    from bolo.collector import status_report
+    from bolo.db import connect, db_path
+
+    conn = connect(db_path(load_config()))
+    try:
+        text, done = status_report(conn, days=args.days)
+    finally:
+        conn.close()
+    print(text)
+    return 0
+
+
+def _cmd_schedule(args: argparse.Namespace) -> int:
+    from bolo import schedule
+
+    try:
+        if args.action == "install":
+            print(schedule.install(load_config().collector.times))
+        elif args.action == "remove":
+            print(schedule.remove())
+        else:
+            print(schedule.show())
+    except (RuntimeError, FileNotFoundError) as exc:
+        print(f"schedule {args.action} failed: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bolo", description="Shopping-trip optimizer")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -191,6 +292,23 @@ def main(argv: list[str] | None = None) -> int:
     p_cov = sub.add_parser("coverage", help="which item/chain pairs still need review")
     p_cov.add_argument("--recipe", default="bolognese")
     p_cov.set_defaults(func=_cmd_coverage)
+
+    p_col = sub.add_parser("collect", help="snapshot prices of all approved products")
+    p_col.add_argument("--from", dest="at", metavar="LAT,LON", help="collect around this point")
+    p_col.add_argument("--label", help="name for this area in the run log (never coordinates)")
+    p_col.add_argument("--radius", type=float, help="radius in km (default: search.radius_km)")
+    p_col.add_argument("--attempts", type=int, default=3, help="tries when a run fails")
+    p_col.add_argument("--retry-wait", type=float, default=600, help="seconds between tries")
+    p_col.add_argument("--quiet", action="store_true", help="log to logs/collect.log only")
+    p_col.set_defaults(func=_cmd_collect)
+
+    p_st = sub.add_parser("status", help="recent collection runs and database totals")
+    p_st.add_argument("--days", type=int, default=14)
+    p_st.set_defaults(func=_cmd_status)
+
+    p_sch = sub.add_parser("schedule", help="run bolo collect automatically twice a day")
+    p_sch.add_argument("action", choices=["install", "remove", "show"])
+    p_sch.set_defaults(func=_cmd_schedule)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")

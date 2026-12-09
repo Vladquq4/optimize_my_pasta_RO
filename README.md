@@ -13,8 +13,8 @@ It also tracks which chains put these ingredients on sale most often, using its 
 Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
 
 > **Status:** early development, a university project.
-> Done: project setup (Phase 0), the price-service client (Phase 1) and product matching with a review page (Phase 2).
-> Next: the daily price collector, routing, the optimizer, sales analytics and a web app.
+> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2) and the daily price collector (Phase 3).
+> Next: routing and opening hours, the optimizer, sales analytics and a web app.
 
 ---
 
@@ -111,7 +111,28 @@ uv run bolo coverage     # shows which item/chain pairs still need a decision
 
 Matching is done when `bolo coverage` shows no `REVIEW` cells: every chain that sells an item near you has at least one approved product.
 
-### 7. Tests and code checks
+### 7. Collect prices every day
+
+The price service keeps no history, so the tool keeps its own: every run stores a snapshot of today's prices for all approved products, plus the local petrol price.
+
+```bash
+uv run bolo collect            # one collection around your start point (about 2 minutes)
+uv run bolo status             # recent runs, database totals, stale prices
+uv run bolo schedule install   # run it automatically every day at 07:30 and 18:30
+```
+
+- **Where the data goes:** `data/bolo.db`, a SQLite file that git ignores. It holds stores around your start point, so it stays on your machine.
+- **Repeated prices aren't duplicated.** A product, store and price date seen before is not stored again; a changed price is a new snapshot.
+- **The 50-store cap is handled:** when a chain has more than 50 stores in the area, the collector splits the circle into four smaller ones until each reply fits.
+- **Stale prices:** a price whose date is more than 7 days old counts as stale; `bolo status` reports them.
+- **Failures:** if one chain fails, the run continues with the others (status `partial`). If the whole run fails, it waits 10 minutes and tries again, up to 3 times. Everything is logged to `logs/collect.log`.
+- **Options:** `--from LAT,LON --label NAME` collects somewhere else, `--radius KM` changes the area, `--quiet` logs only to the file.
+
+**The schedule on Windows** is a Task Scheduler task called *bolo collect prices*. It runs under your account while you're logged in, with no console window, and catches up after the laptop was asleep or off. Check it with `uv run bolo schedule show`; remove it with `uv run bolo schedule remove`. On Linux or a Raspberry Pi, `bolo schedule install` prints the crontab lines to add instead.
+
+Collecting is done when `bolo status` reports successful runs on two consecutive days. For the sales analysis, keep it running for 4–6 weeks.
+
+### 8. Tests and code checks
 
 ```bash
 uv run pytest            # unit tests; offline, they use saved responses
@@ -153,6 +174,10 @@ src/bolo/
     monitorul.py       Monitorul Prețurilor client and XML parsers
     probe.py           `bolo probe`
   matching/            product matching: sizes, rules, candidates, review page
+  collector.py         daily price snapshots (`bolo collect`, `bolo status`)
+  db.py                SQLite schema
+  schedule.py          Task Scheduler / cron setup
+  geo.py               distances, splitting search circles
   routing/             (Phase 4) drive-time matrices
   optimizer/           (Phase 5) plans, Pareto front, the three answers
   api/  web/           (Phase 7) FastAPI backend and Leaflet map
