@@ -8,12 +8,23 @@
 #   loose          -> price/kg x typical_weight_kg (one real item at the till)
 #   weight_target  -> cheapest pack combination reaching target_kg;
 #                     loose counter product at price/kg x target_kg
-# Matching: include_any (at least one word must appear), exclude (none may appear),
-# size (parsed from the product name). Candidates are approved on a review screen
-# (Phase 2); these rules only propose them.
+#
+# Matching (Phase 2): every search term is sent to the catalog search, which
+# matches the exact phrase without diacritics, so keep terms short and let the
+# rules narrow them down:
+#   include_any  at least one must appear (whole words; "conserv*" = prefix)
+#   exclude      none may appear
+#   categories   allowed catalog categories, at any level ("LEGUME", "VIN")
+#   size         package size parsed from the name
+# The rules only propose candidates. `bolo review` is where they are approved.
 
 name: bolognese
 label: Spaghetti bolognese
+
+_produce_exclude: &produce_exclude
+  [suc, "suc*", supa, piure, conserv*, borcan, murat*, "otet", sos, pasta, "chips", congelat*,
+   salata, mix, amestec, uscat*, deshidratat*, praf, pudra, granulat*, fulgi, "zacusca",
+   cu, "&", "+", chifl*, grisin*, paine, gogoas*, paste, germeni, inele, pane]
 
 items:
   - id: celery
@@ -21,56 +32,65 @@ items:
     choose: cheapest
     variants:
       - id: root
-        search_terms: ["țelină", "țelină rădăcină"]
+        search_terms: ["țelină"]
         pricing: loose
         typical_weight_kg: 0.5
-        exclude: ["apio", "frunze", "suc", "sare", "pastă"]
+        categories: [LEGUME]
+        exclude: [apio, frunze, ramuri, tulpin*, verde, *produce_exclude]
       - id: stalk
-        # Set root to enabled: false to get the old prefer_stalk behaviour.
-        search_terms: ["țelină apio", "apio"]
+        # Set root to enabled: false to always buy stalk celery.
+        search_terms: ["țelină", "apio"]
         pricing: pack
-        exclude: ["suc", "sare"]
+        categories: [LEGUME]
+        include_any: [apio, ramuri, tulpin*]
+        exclude: *produce_exclude
 
   - id: carrot
     label: 1 carrot
     choose: cheapest
     variants:
       - id: loose
-        search_terms: ["morcovi"]
+        search_terms: ["morcov"]
         pricing: loose
         typical_weight_kg: 0.1
-        exclude: ["baby", "ras", "suc", "piure", "conserv"]
+        categories: [LEGUME]
+        exclude: [baby, mini, ras, julien*, mazare, rondel*, stick*, stiks, cub*, vidat, congel*, *produce_exclude]
       - id: bag
-        search_terms: ["morcovi"]
+        search_terms: ["morcov"]
         pricing: pack
+        categories: [LEGUME]
         size: {min: 0.5, max: 2, unit: kg}
-        exclude: ["baby", "ras", "suc", "piure", "conserv"]
+        exclude: [baby, mini, ras, julien*, mazare, rondel*, stick*, stiks, cub*, vidat, congel*, *produce_exclude]
 
   - id: onion
     label: 1 onion
     choose: cheapest
     variants:
       - id: loose
-        search_terms: ["ceapă galbenă", "ceapă uscată", "ceapă roșie", "ceapă albă"]
+        search_terms: ["ceapă"]
         pricing: loose
         typical_weight_kg: 0.15
-        exclude: ["verde", "prăjită", "pudră", "murată", "praf"]
+        categories: [LEGUME]
+        exclude: [verde, arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
       - id: bag
-        search_terms: ["ceapă galbenă", "ceapă uscată", "ceapă roșie", "ceapă albă"]
+        search_terms: ["ceapă"]
         pricing: pack
+        categories: [LEGUME]
         size: {min: 0.5, max: 3, unit: kg}
-        exclude: ["verde", "prăjită", "pudră", "murată", "praf"]
+        exclude: [verde, arpagic, esalot*, echalot*, legatura, prajit*, *produce_exclude]
 
   - id: minced_meat
     label: 1 kg pork-beef minced meat
     choose: cheapest
     variants:
       - id: mixed
-        search_terms: ["carne tocată mixtă", "carne tocată porc și vită", "carne tocată porc vită"]
+        search_terms: ["carne tocată", "tocătură"]
         pricing: weight_target
         target_kg: 1.0
-        include_any: ["mixt", "porc și vită", "porc si vita", "vită și porc", "vita si porc", "porc/vită"]
-        exclude: ["pui", "curcan", "mici", "chiftele", "congelat"]
+        categories: [CARNE]
+        include_any: [mixt*, "porc si vita", "vita si porc", "porc vita", "vita porc", "porc/vita",
+                      "vita/porc", amestec]
+        exclude: [pui, curcan, pasare, mici, chiftel*, "carnati", congelat*, oaie, miel]
         size: {min: 0.25, max: 2, unit: kg}
 
   - id: tomato_sauce
@@ -78,32 +98,41 @@ items:
     choose: cheapest
     variants:
       - id: plain
-        search_terms: ["pulpă de roșii", "roșii tăiate", "passata", "sos de roșii"]
+        search_terms: ["pulpă de roșii", "pulpă roșii", "roșii tăiate", "roșii tocate",
+                       "roșii decojite", "passata", "sos de roșii"]
         pricing: pack
+        categories: [CONSERVE, ALIMENTE DE BAZA]
         size: {min: 390, max: 700, unit: g}
-        exclude: ["busuioc", "arrabbiata", "bolognese", "usturoi", "ardei", "picant", "ketchup", "pizza"]
+        exclude: [busuioc, arrabbiata, bolognese, usturoi, ardei, picant*, ketchup, pizza,
+                  ciuperci, masline, chili, oregano, ierburi, uscate, cherry, cu, "&",
+                  sardine, ton, macrou, peste, fasole, naut, ricotta, "pesto"]
 
   - id: tomato_paste
     label: 1 tomato paste
     choose: cheapest
     variants:
       - id: paste
-        search_terms: ["pastă de tomate"]
+        search_terms: ["pastă de tomate", "pastă tomate", "concentrat de tomate"]
         pricing: pack
-        exclude: ["bulion"]
+        categories: [CONSERVE, ALIMENTE DE BAZA, "CONDIMENTE, CONSERVANTI"]
+        exclude: [bulion, busuioc, usturoi, ardei, picant*]
       - id: bulion
         # allow_bulion: bulion is a different, thinner product.
         enabled: false
         search_terms: ["bulion"]
         pricing: pack
+        categories: [CONSERVE, ALIMENTE DE BAZA, "CONDIMENTE, CONSERVANTI"]
 
   - id: bay_leaves
     label: bay leaves
     choose: cheapest
     variants:
       - id: dried
-        search_terms: ["foi de dafin"]
+        search_terms: ["dafin"]
         pricing: pack
+        categories: ["CONDIMENTE, CONSERVANTI"]
+        include_any: [foi, frunze]
+        exclude: [macinat*, mix, amestec, ulei]
 
   - id: rosemary
     label: rosemary
@@ -112,10 +141,13 @@ items:
       - id: dried
         search_terms: ["rozmarin"]
         pricing: pack
-        exclude: ["ulei", "sare", "cartofi"]
+        categories: ["CONDIMENTE, CONSERVANTI"]
+        exclude: [ulei, sare, cartofi, mix, amestec, "si", cu, otet]
       - id: fresh_pot
-        search_terms: ["rozmarin ghiveci", "rozmarin proaspăt"]
+        search_terms: ["rozmarin"]
         pricing: pack
+        categories: [LEGUME]
+        exclude: [cartofi, mix, amestec, "si", cu]
 
   - id: sugar
     label: sugar
@@ -124,8 +156,11 @@ items:
       - id: white
         search_terms: ["zahăr"]
         pricing: pack
+        categories: [ZAHAR]
         size: {min: 0.5, max: 1, unit: kg}
-        exclude: ["brun", "pudră", "vanilat", "trestie", "cuburi", "cubic", "candel"]
+        exclude: [brun, pudra, vanil*, trestie, cub*, candel, gelifiant, sirop, fara, "stick*",
+                  plic*, bio, cocos, arin, stevia, fructoza, xilitol, eritritol, gogoas*, umpl*,
+                  "&", brut, nerafinat, muscovado, dark, "aroma"]
 
   - id: thyme
     label: thyme
@@ -135,29 +170,36 @@ items:
       - id: dried
         search_terms: ["cimbrișor", "cimbru"]
         pricing: pack
-        exclude: ["ulei", "sare", "ceai"]
+        categories: ["CONDIMENTE, CONSERVANTI"]
+        exclude: [ulei, sare, ceai, miere, mix, amestec, "si", cu, otet, ghiveci]
 
   - id: parsley
     label: parsley
     choose: first_available
     variants:
       - id: fresh
-        search_terms: ["pătrunjel verde"]
+        search_terms: ["pătrunjel"]
         pricing: pack
+        categories: [LEGUME]
+        exclude: [radacin*, rad, ghiveci, mix, amestec, "si", *produce_exclude]
       - id: dried
-        search_terms: ["pătrunjel uscat"]
+        search_terms: ["pătrunjel"]
         pricing: pack
+        categories: ["CONDIMENTE, CONSERVANTI"]
+        exclude: [radacin*, mix, amestec, "si", cu, sare, ulei]
 
   - id: red_wine
     label: 1 bottle of red wine, dry or semi-dry, always the cheapest
     choose: cheapest
     variants:
       - id: bottle
-        search_terms: ["vin roșu sec", "vin roșu demisec"]
+        search_terms: ["vin roșu"]
         pricing: pack
+        categories: [VIN]
         size: {min: 0.75, max: 1, unit: l}
-        include_any: ["sec", "demisec"]
-        exclude: ["dulce", "demidulce", "bag-in-box", "bag in box", "doză", "doza", "spumant", "alb", "rose", "rosé"]
+        include_any: [sec, demisec, "demi-sec", "demi sec"]
+        exclude: [dulce, demidulce, "demi-dulce", "bag-in-box", "bag in box", bib, doza, cutie,
+                  spumant, alb, rose, "fiert", "pet"]
 
   - id: dark_chocolate
     label: 1 dark chocolate
@@ -166,8 +208,12 @@ items:
       - id: bar
         search_terms: ["ciocolată neagră", "ciocolată amăruie"]
         pricing: pack
+        categories: ["COFETARIE, DESERT, DULCIURI"]
         size: {min: 80, max: 100, unit: g}
-        exclude: ["umplutură", "cremă", "alune", "migdale", "fructe", "caramel", "portocal", "lapte"]
+        exclude: [umplut*, crema, alune, migdale, fructe, caramel, portocal*, lapte, praline,
+                  biscuit*, napolitan*, "drops*", "dropsuri", cereale, menta, chili, sare,
+                  "fara zahar", cocos, zmeur*, capsun*, visin*, iaurt, figurin*, dietetic*,
+                  "after eight", desert, budinca, prajitura]
 
   - id: garlic
     label: 1 garlic bulb
@@ -177,8 +223,10 @@ items:
         search_terms: ["usturoi"]
         pricing: loose
         typical_weight_kg: 0.05
-        exclude: ["granulat", "pudră", "praf", "pastă", "murat", "sos", "verde"]
+        categories: [LEGUME]
+        exclude: [verde, "sos", "salata", *produce_exclude]
       - id: net
         search_terms: ["usturoi"]
         pricing: pack
-        exclude: ["granulat", "pudră", "praf", "pastă", "murat", "sos", "verde"]
+        categories: [LEGUME]
+        exclude: [verde, *produce_exclude]

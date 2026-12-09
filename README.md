@@ -13,8 +13,8 @@ It also tracks which chains put these ingredients on sale most often, using its 
 Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
 
 > **Status:** early development, a university project.
-> Done: project setup (Phase 0) and the price-service client (Phase 1).
-> Next: product matching, the daily price collector, routing, the optimizer, sales analytics and a web app.
+> Done: project setup (Phase 0), the price-service client (Phase 1) and product matching with a review page (Phase 2).
+> Next: the daily price collector, routing, the optimizer, sales analytics and a web app.
 
 ---
 
@@ -94,7 +94,24 @@ uv run bolo probe --from 44.4268,26.1025 --uat Bucuresti --buffer 2000   # anywh
 
 > **Run it from a home connection.** The price service refuses connections from cloud servers, datacenters and many VPNs. The price collector (Phase 3) is meant to run on your own laptop or a Raspberry Pi at home. If you see `TLS handshake refused`, switch off the VPN or run it from home.
 
-### 6. Tests and code checks
+### 6. Match products to the recipe
+
+The price service doesn't know that "Bod Zahar Cristal 1kg" counts as *sugar*. Matching links each shopping-list item to real catalog products, in three steps:
+
+```bash
+uv run bolo match        # search the catalog, apply the recipe rules, check which nearby chains sell each product
+uv run bolo review       # opens a page in your browser to approve or reject candidates
+uv run bolo coverage     # shows which item/chain pairs still need a decision
+```
+
+- **`bolo match`** takes about 3 minutes at 1 request per second. It writes `data/candidates.json`, which git ignores and you can regenerate any time. `--from LAT,LON` checks offers near another point.
+- **`bolo review`** serves a local page at http://127.0.0.1:8765, on your computer only, and saves every click to `data/matches.csv`. Stop it with Ctrl+C.
+- **`data/matches.csv`** is committed: it's the approved product list that everything later relies on.
+- **`bolo match --rejudge`** re-applies the rules offline after you tighten them in `recipes/bolognese.yaml`. After loosening rules or changing search terms, run a full `bolo match`.
+
+Matching is done when `bolo coverage` shows no `REVIEW` cells: every chain that sells an item near you has at least one approved product.
+
+### 7. Tests and code checks
 
 ```bash
 uv run pytest            # unit tests; offline, they use saved responses
@@ -135,7 +152,7 @@ src/bolo/
     http.py            rate-limited HTTP client with retries
     monitorul.py       Monitorul Prețurilor client and XML parsers
     probe.py           `bolo probe`
-  matching/            (Phase 2) product matching and review
+  matching/            product matching: sizes, rules, candidates, review page
   routing/             (Phase 4) drive-time matrices
   optimizer/           (Phase 5) plans, Pareto front, the three answers
   api/  web/           (Phase 7) FastAPI backend and Leaflet map

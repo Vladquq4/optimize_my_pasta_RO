@@ -227,7 +227,20 @@ class Variant(_Strict):
     target_kg: Positive | None = None
     include_any: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    # Allowed catalog categories, at any level of the category tree ("LEGUME", "VIN").
+    categories: tuple[str, ...] = ()
     size: SizeRange | None = None
+
+    @field_validator("search_terms", "include_any", "exclude", "categories", mode="before")
+    @classmethod
+    def _flatten(cls, value: object) -> object:
+        """Flatten nested lists, so YAML anchors can share word lists."""
+        if isinstance(value, list | tuple):
+            flat: list[object] = []
+            for v in value:
+                flat.extend(cls._flatten(v) if isinstance(v, list | tuple) else [v])
+            return list(dict.fromkeys(flat))
+        return value
 
     @model_validator(mode="after")
     def _pricing_fields(self) -> Self:
@@ -263,6 +276,14 @@ class Recipe(_Strict):
     name: str
     label: str
     items: Annotated[tuple[Item, ...], Field(min_length=1)]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_private_keys(cls, data: object) -> object:
+        """Top-level keys starting with _ hold YAML anchors (shared lists), not settings."""
+        if isinstance(data, dict):
+            return {k: v for k, v in data.items() if not str(k).startswith("_")}
+        return data
 
     @model_validator(mode="after")
     def _unique_items(self) -> Self:
