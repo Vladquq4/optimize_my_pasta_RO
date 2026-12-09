@@ -20,7 +20,13 @@ def _cmd_config(args: argparse.Namespace) -> int:
     for item in recipe.items:
         variants = ", ".join(v.id for v in item.enabled_variants)
         print(f"  - {item.label}  [{variants}]")
-    print(f"ORS API key: {'set' if settings.ors_api_key else 'missing (needed in Phase 4)'}")
+    print(f"Routing: {cfg.routing.provider}", end="")
+    if cfg.routing.provider == "osrm":
+        print(f" at {cfg.routing.osrm_url}")
+    elif cfg.routing.provider == "ors":
+        print(f" (API key {'set' if settings.ors_api_key else 'MISSING: set BOLO_ORS_API_KEY'})")
+    else:
+        print(" (straight-line estimate)")
     return 0
 
 
@@ -252,7 +258,156 @@ def _cmd_schedule(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_when(text: str | None):
+    from datetime import datetime
+
+    if not text:
+        return datetime.now().replace(second=0, microsecond=0)
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%H:%M"):
+        try:
+            parsed = datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+        if fmt == "%H:%M":
+            parsed = datetime.combine(datetime.now().date(), parsed.time())
+        return parsed
+    raise SystemExit(f"bad time {text!r}: use 'YYYY-MM-DD HH:MM' or 'HH:MM'")
+
+
+def _cmd_stores(args: argparse.Namespace) -> int:
+    from bolo.db import connect, db_path
+    from bolo.hours import HolidayCalendar
+    from bolo.routing import Point, RoutingError, make_router
+    from bolo.stores import enrich_stores, stores_near
+
+    cfg = load_config()
+    at = GeoPoint.parse(args.at) if args.at else cfg.start
+    when = _parse_when(args.when)
+    conn = connect(db_path(cfg))
+    try:
+        if args.download:
+            from bolo.routing.osrm_setup import download_extract
+
+            download_extract(cfg.opening_hours.osm_region, lambda m: print(f"  ... {m}"))
+        if args.refresh or args.download:
+            st = enrich_stores(conn, cfg)
+            print(
+                f"Updated {st.stores} stores: {st.osm_matched} matched to OpenStreetMap; "
+                f"formats {dict(st.formats)}; hours from {dict(st.hours_sources)}.\n"
+            )
+        stores = stores_near(conn, cfg, at, args.radius or cfg.search.radius_km)
+        if args.chain:
+            stores = [s for s in stores if s.chain_id == args.chain]
+        if not stores:
+            print("No stores in the database around this point. Run: uv run bolo collect")
+            return 1
+        stores = stores[: args.limit] if args.limit else stores
+        drive: list[float | None] = [None] * len(stores)
+        if not args.no_drive:
+            try:
+                router = make_router(cfg, conn)
+                m = router.matrix([Point(at.lat, at.lon)], [Point(s.lat, s.lon) for s in stores])
+                drive = [None if d is None else d / 60 for d in m.durations_s[0]]
+            except RoutingError as exc:
+                print(f"(no drive times: {exc})\n", file=sys.stderr)
+        cal = HolidayCalendar(cfg.opening_hours.special_days)
+        print(f"{len(stores)} stores, open status at {when:%a %Y-%m-%d %H:%M}")
+        print(
+            f"{'id':>8}  {'chain':10} {'format':11} {'name':32} {'km':>4} {'drive':>5}  "
+            f"{'open':4}  hours that day (source)"
+        )
+        for s, d in zip(stores, drive, strict=True):
+            if s.hours is None:
+                is_open, today = "?", "unknown"
+            else:
+                is_open = "yes" if s.hours.is_open(when, calendar=cal) else "no"
+                today = s.hours.describe_day(when.date(), cal)
+            print(
+                f"{s.id[-8:]:>8}  {s.chain_id:10} {s.format:11} {s.name[:32]:32} "
+                f"{s.distance_m / 1000:4.1f} {'' if d is None else f'{d:4.1f}m':>5}  "
+                f"{is_open:4}  {today} ({s.hours_source})"
+            )
+            if args.why:
+                print(f"{'':10}format: {s.format_source}")
+    finally:
+        conn.close()
+    return 0
+
+
+def _cmd_route(args: argparse.Namespace) -> int:
+    from bolo.db import connect, db_path
+    from bolo.routing import Point, RoutingError, make_router
+    from bolo.routing.check import check_seeds, format_checks
+
+    cfg = load_config()
+    conn = connect(db_path(cfg))
+    try:
+        router = make_router(cfg, conn, args.provider)
+        if args.action == "check":
+            if not cfg.seed_stores:
+                print("No seed_stores in config.local.yaml to check against.", file=sys.stderr)
+                return 1
+            text, ok = format_checks(
+                check_seeds(cfg, router, cfg.start), args.tolerance, router.provider
+            )
+            print(text)
+            return 0 if ok else 3
+        a = GeoPoint.parse(args.at) if args.at else cfg.start
+        if not args.to:
+            print("route: give --to LAT,LON", file=sys.stderr)
+            return 1
+        b = GeoPoint.parse(args.to)
+        dur, dist = router.route(Point(a.lat, a.lon), Point(b.lat, b.lon))
+        if dur is None:
+            print("No route found.")
+            return 3
+        print(f"{dur / 60:.1f} min, {dist / 1000:.2f} km ({router.provider})")
+        return 0
+    except RoutingError as exc:
+        print(f"routing failed: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        conn.close()
+
+
+def _cmd_osrm(args: argparse.Namespace) -> int:
+    from bolo.routing import osrm_setup as o
+
+    say = lambda msg: print(f"  ... {msg}", flush=True)  # noqa: E731
+    port = int(load_config().routing.osrm_url.rsplit(":", 1)[-1].strip("/") or 5000)
+    try:
+        if args.action == "setup":
+            region = args.region or load_config().opening_hours.osm_region
+            o.setup(region, port, say, force=args.force)
+            print(f"OSRM is running on http://127.0.0.1:{port}. Check: uv run bolo route check")
+        elif args.action == "start":
+            prepared = o.prepared_file()
+            if prepared is None:
+                print("No prepared routing data. Run: uv run bolo osrm setup", file=sys.stderr)
+                return 1
+            o.start(prepared, port)
+            print(f"started {o.CONTAINER} on 127.0.0.1:{port}")
+        elif args.action == "stop":
+            o.stop()
+            print(f"stopped {o.CONTAINER}")
+        else:
+            state = o.container_state()
+            prepared = o.prepared_file()
+            print(f"Docker running:  {'yes' if o.docker_running() else 'no'}")
+            print(f"Routing data:    {prepared.name if prepared else 'not prepared'}")
+            print(f"Container:       {o.CONTAINER} {state or 'not created'}")
+            return 0 if state == "running" else 3
+    except o.OsrmSetupError as exc:
+        print(f"osrm {args.action} failed: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        # Windows pipes default to cp1252: never crash on a store name with ă or ț.
+        if stream is not None and hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(prog="bolo", description="Shopping-trip optimizer")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -309,6 +464,42 @@ def main(argv: list[str] | None = None) -> int:
     p_sch = sub.add_parser("schedule", help="run bolo collect automatically twice a day")
     p_sch.add_argument("action", choices=["install", "remove", "show"])
     p_sch.set_defaults(func=_cmd_schedule)
+
+    p_stores = sub.add_parser(
+        "stores", help="stores near a point: format, opening hours, drive time"
+    )
+    p_stores.add_argument("--from", dest="at", metavar="LAT,LON", help="default: config start")
+    p_stores.add_argument(
+        "--at", dest="when", metavar="'YYYY-MM-DD HH:MM'", help="check open status at this time"
+    )
+    p_stores.add_argument("--radius", type=float, help="km (default: search.radius_km)")
+    p_stores.add_argument("--chain", help="only this chain id, e.g. profi")
+    p_stores.add_argument("--limit", type=int, default=30, help="show the nearest N (0 = all)")
+    p_stores.add_argument("--no-drive", action="store_true", help="skip drive times")
+    p_stores.add_argument("--why", action="store_true", help="show which rule set the format")
+    p_stores.add_argument(
+        "--refresh", action="store_true", help="re-decide formats and hours for all stores"
+    )
+    p_stores.add_argument(
+        "--download",
+        action="store_true",
+        help="download a fresh OpenStreetMap extract first (~350 MB), then refresh",
+    )
+    p_stores.set_defaults(func=_cmd_stores)
+
+    p_route = sub.add_parser("route", help="drive times: check against seed stores, or A to B")
+    p_route.add_argument("action", choices=["check", "to"], help="check | to")
+    p_route.add_argument("--from", dest="at", metavar="LAT,LON")
+    p_route.add_argument("--to", metavar="LAT,LON")
+    p_route.add_argument("--provider", choices=["osrm", "ors", "estimate"])
+    p_route.add_argument("--tolerance", type=float, default=0.2)
+    p_route.set_defaults(func=_cmd_route)
+
+    p_osrm = sub.add_parser("osrm", help="your own OSRM router in Docker")
+    p_osrm.add_argument("action", choices=["setup", "start", "stop", "status"])
+    p_osrm.add_argument("--region", default=None, help="Geofabrik path (default: config)")
+    p_osrm.add_argument("--force", action="store_true", help="re-prepare the routing data")
+    p_osrm.set_defaults(func=_cmd_osrm)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")

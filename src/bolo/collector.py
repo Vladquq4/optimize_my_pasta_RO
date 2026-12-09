@@ -174,7 +174,7 @@ def store_chain_results(
                     s.lon,
                     s.uat_id,
                     s.type_name,
-                    chain.format_for(s.name).value,
+                    chain.format_for(s.name, s.type_name).value,
                     s.workhours,
                     now_s,
                     now_s,
@@ -310,6 +310,20 @@ def collect(
         except (FetchError, ValueError) as exc:
             stats.errors.append(f"fuel: {exc}")
             log.error("fuel failed: %s", exc)
+
+    if stats.chains_ok:
+        try:
+            from bolo.stores import enrich_stores
+
+            enriched = enrich_stores(conn, cfg)
+            log.info(
+                "store details: %d stores, %d matched to OpenStreetMap, hours from %s",
+                enriched.stores,
+                enriched.osm_matched,
+                dict(enriched.hours_sources),
+            )
+        except Exception as exc:  # store details must never fail a collection
+            log.warning("store details not updated: %s", exc)
 
     message = "; ".join(stats.errors + [f"still capped: {c}" for c in stats.capped]) or None
     conn.execute(

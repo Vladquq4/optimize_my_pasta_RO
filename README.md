@@ -13,8 +13,8 @@ It also tracks which chains put these ingredients on sale most often, using its 
 Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
 
 > **Status:** early development, a university project.
-> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2) and the daily price collector (Phase 3).
-> Next: routing and opening hours, the optimizer, sales analytics and a web app.
+> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2), the daily price collector (Phase 3), and store types, opening hours and driving times (Phase 4).
+> Next: the optimizer, sales analytics and a web app.
 
 ---
 
@@ -60,13 +60,29 @@ cp config.local.example.yaml config.local.yaml     # works in PowerShell too
 
 Then edit `start` in `config.local.yaml` with your coordinates. To get them, right-click a spot in Google Maps and click the numbers at the top of the menu. Git ignores `config.local.yaml`, so your address is never committed. Any setting from `config.yaml` can be overridden the same way.
 
-### 4. API key (needed from Phase 4, routing)
+### 4. Driving times: set up a router
+
+Plans need real driving times between your start point and the stores. There are two options; the default is your own router.
+
+**Option A: your own OSRM router in Docker (default).** No account and no limits, and your coordinates never leave your computer. You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), running, and about 4 GB of disk.
 
 ```bash
-cp .env.example .env
+uv run bolo osrm setup     # one time: downloads the Romania map (~350 MB), prepares it (~10 min), starts the router
+uv run bolo osrm status    # is it running?
+uv run bolo route check    # compare with your seed stores' measured times (±20%)
 ```
 
-Put a free [OpenRouteService](https://openrouteservice.org/dev/#/signup) key in `.env`. Git ignores this file too.
+The router runs as the container `bolo-osrm` on `127.0.0.1:5000`, and starts again by itself whenever Docker Desktop starts. `bolo osrm stop` / `bolo osrm start` stop and start it; to update the map, run `bolo osrm setup --force` (once a month or two is plenty).
+
+**Option B: OpenRouteService.** Hosted, so no Docker, but it needs a free [account and key](https://openrouteservice.org/dev/#/signup) (500 requests a day) and sends your coordinates to their servers.
+
+```bash
+cp .env.example .env       # then put your key in .env: BOLO_ORS_API_KEY=...
+```
+
+Then set `routing: {provider: ors}` in `config.local.yaml`.
+
+Either way, driving times are cached in the database (`data/bolo.db`), so each pair of points is routed once. Start points closer than about 50 m share the cache.
 
 ### 5. Commands
 
@@ -132,7 +148,28 @@ uv run bolo schedule install   # run it automatically every day at 07:30 and 18:
 
 Collecting is done when `bolo status` reports successful runs on two consecutive days. For the sales analysis, keep it running for 4–6 weeks.
 
-### 8. Tests and code checks
+### 8. Stores: type, opening hours, driving time
+
+```bash
+uv run bolo stores                           # the 30 nearest stores: format, hours today, open now?, drive time
+uv run bolo stores --at "2026-12-24 19:00"   # open at that time? (holidays included)
+uv run bolo stores --chain profi --why       # only one chain, and which rule set each format
+uv run bolo route to --to 45.7489,21.2087    # drive time from your start point to any point
+```
+
+- **Store format** decides how long a visit takes (`store_formats` in `config.yaml`): a hypermarket, a supermarket or a small proximity store (Profi City/Go, Shop&Go, Carrefour Express). It comes from the store's name and type in the price service and from OpenStreetMap, by the rules in `config.yaml`.
+- **Opening hours** come from OpenStreetMap when it has them, otherwise from the price service, otherwise from the chain's typical hours. `bolo stores` shows which, per store.
+- **Holidays:** Romania's public holidays are worked out for every year, Orthodox Easter included. Stores close on 25 December, 1 January and Easter Sunday, and at 18:00 on 24 and 31 December, as set under `special_days` in `config.yaml`.
+- **Wrong format or hours?** Correct a store in `config.local.yaml` with its id from `bolo stores`:
+
+  ```yaml
+  store_overrides:
+    "12345": {format: proximity, opening_hours: "Mo-Su 07:00-23:00", note: checked in person}
+  ```
+
+- **Where OpenStreetMap data comes from:** the same Romania map file the router uses, in `data/osrm/`. Every `bolo collect` refreshes store details from it automatically. Without Docker, `bolo stores --download` fetches just the map file (~350 MB).
+
+### 9. Tests and code checks
 
 ```bash
 uv run pytest            # unit tests; offline, they use saved responses
@@ -146,8 +183,8 @@ uv run ruff format .     # auto-format
 
 | File | Committed? | What it holds |
 |---|---|---|
-| `config.yaml` | yes | defaults: search radius, max stops, car consumption, fallback fuel price, in-store time per store type, value of time, chains, data-source settings |
-| `config.local.yaml` | **no** | your private overrides, such as your start point and reference stores |
+| `config.yaml` | yes | defaults: search radius, max stops, car consumption, fallback fuel price, in-store time per store type, value of time, chains with their format rules and typical hours, routing, holidays, data-source settings |
+| `config.local.yaml` | **no** | your private overrides: start point, reference stores, store corrections |
 | `recipes/bolognese.yaml` | yes | the shopping list: 14 items, Romanian search terms, which products count, and how each is priced |
 | `.env` | **no** | API keys |
 
@@ -161,6 +198,7 @@ Learned from real responses, and handled by the code:
 - Product names have **no diacritics** ("Zahar", not "Zahăr"), so all matching normalizes text first.
 - The service keeps **no price history**. The collector takes daily snapshots, and the sales analysis runs on them.
 - The server sends an **incomplete TLS certificate chain**. The missing public intermediate certificate ships in `src/bolo/sources/certs/`, and verification stays on.
+- The store **type** is only "Hypermarket", "Supermarket" or "Supermarket & Discounter", and **opening hours** are empty for most stores. OpenStreetMap fills both gaps: store names there say "Profi City", "Profi Go", "Carrefour Express". Profi's franchise stores (Go, Loco) are typed "Supermarket & Discounter" and named after their street.
 
 ## Project layout
 
@@ -178,7 +216,11 @@ src/bolo/
   db.py                SQLite schema
   schedule.py          Task Scheduler / cron setup
   geo.py               distances, splitting search circles
-  routing/             (Phase 4) drive-time matrices
+  hours.py             opening hours: OSM syntax, the service's Romanian text, holidays
+  stores.py            store format and hours per store (`bolo stores`)
+  sources/osm.py       OpenStreetMap shops: local map file or Overpass, matched to stores
+  routing/             drive-time matrices: OSRM, OpenRouteService, estimate; cache;
+                       `bolo route`, `bolo osrm` (Docker setup)
   optimizer/           (Phase 5) plans, Pareto front, the three answers
   api/  web/           (Phase 7) FastAPI backend and Leaflet map
 recipes/bolognese.yaml

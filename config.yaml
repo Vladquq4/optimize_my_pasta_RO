@@ -30,56 +30,77 @@ store_formats:
   proximity:   {park_min: 1, base_min: 4, per_item_min: 1}
 
 # Chains. monitorul_network_id comes from GetRetailNetworks (checked 9 Dec 2026).
-# A store's format = the first format_rule whose text appears in the store name,
-# otherwise default_format (case-insensitive).
+#
+# Store format: the first format_rule that matches, otherwise default_format.
+# Conditions in a rule (all must hold): contains (a whole word in the service's
+# store name), name (regex on the lowercase name without diacritics), type (the
+# service's store type), osm_name / osm_shop (the matched OpenStreetMap shop).
+# osm_names: regexes that recognise the chain in OpenStreetMap brand/name tags.
+# default_hours: typical hours (OpenStreetMap syntax), used only when neither
+# OpenStreetMap nor the price service has a store's hours. Assumed, conservative.
 chains:
   - id: lidl
     name: Lidl
     monitorul_network_id: "4055329000008"
     national_pricing: true         # same price in every Lidl in Romania
     default_format: supermarket
+    default_hours: "Mo-Sa 07:00-22:00; Su 08:00-20:00"
     loyalty_card: Lidl Plus
   - id: profi
     name: Profi
     monitorul_network_id: "PROFI"
     default_format: supermarket
+    default_hours: "Mo-Su 07:00-22:00"
     format_rules:
-      - {contains: "City", format: proximity}
-      - {contains: "Go", format: proximity}
-      - {contains: "Loco", format: proximity}
+      - {contains: City, format: proximity}
+      - {contains: Go, format: proximity}
+      - {contains: Loco, format: proximity}
+      - {osm_name: '\b(city|go|loco)\b', format: proximity, note: "OSM name: Profi City/Go/Loco"}
+      - {osm_shop: convenience, format: proximity, note: "OSM: convenience shop"}
+      # Franchise stores (Profi Go / Loco) are reported separately, typed
+      # "Supermarket & Discounter" and named "<town> <street> <nr>".
+      - {type: "Supermarket & Discounter", format: proximity, note: "franchise store (Go/Loco)"}
   - id: kaufland
     name: Kaufland
     monitorul_network_id: "KAUFLAND"
     default_format: hypermarket
+    default_hours: "Mo-Sa 07:00-22:00; Su 08:00-21:00"
     loyalty_card: Kaufland Card
   - id: auchan
     name: Auchan
     monitorul_network_id: "AUCHAN"
     default_format: hypermarket
+    default_hours: "Mo-Su 08:00-22:00"
     loyalty_card: MyCLUB Auchan
     format_rules:
-      - {contains: "My Auchan", format: proximity}
-      - {contains: "Supermarket", format: supermarket}
+      - {contains: My Auchan, format: proximity}
+      - {contains: Supermarket, format: supermarket}
   - id: penny
     name: Penny
     monitorul_network_id: "PENNY"
     default_format: supermarket
+    default_hours: "Mo-Sa 07:30-21:00; Su 08:00-20:00"
     loyalty_card: Penny card
   - id: mega_image
     name: Mega Image
     monitorul_network_id: "5940475870003"
     default_format: supermarket
+    default_hours: "Mo-Sa 07:00-22:00; Su 08:00-21:00"
+    osm_names: ['\bmega image\b', '\bshop ?& ?go\b']
     format_rules:
+      - {name: '^sg\b', format: proximity, note: "SG = Shop&Go"}
       - {contains: "Shop&Go", format: proximity}
       - {contains: "Shop & Go", format: proximity}
   - id: carrefour
     name: Carrefour
     monitorul_network_id: "5940475006709"
     default_format: hypermarket
+    default_hours: "Mo-Sa 07:00-22:00; Su 08:00-20:00"
     format_rules:
-      - {contains: "Market", format: supermarket}
-      - {contains: "Express", format: proximity}
-      - {contains: "Orange", format: proximity}
+      - {contains: Express, format: proximity}
+      - {contains: Orange, format: proximity}
+      - {contains: Market, format: supermarket}
+      - {contains: Super, format: supermarket}
   # Phase 8: already covered by Monitorul Prețurilor, off for v1.
   - id: supeco
     name: Supeco
@@ -101,10 +122,38 @@ sources:
     max_retries: 4
     max_buffer_m: 5000
 
+# Driving times. osrm: your own router in Docker (`bolo osrm setup`), no account.
+# ors: OpenRouteService, free key in .env as BOLO_ORS_API_KEY. estimate: straight
+# line x detour at a city speed, offline (tests, or before either is set up).
 routing:
-  provider: ors                    # ors | osrm
-  osrm_url: http://localhost:5000
-  cache_round_m: 50
+  provider: osrm                   # osrm | ors | estimate
+  osrm_url: http://127.0.0.1:5000
+  ors_url: https://api.openrouteservice.org
+  cache_round_m: 50                # start points within ~50 m share cached times
+  duration_factor: 1.0             # calibrate with timed trips (Phase 6)
+
+# Opening hours and store types from OpenStreetMap. Read from the local Romania
+# extract (data/osrm/, downloaded by `bolo osrm setup` or `bolo stores --download`);
+# overpass_url, if set, fills in tiles the extract doesn't cover.
+opening_hours:
+  overpass_url: null
+  osm_match_radius_m: 150          # a store and an OSM shop of its chain this close are one
+  osm_refresh_days: 30
+  # Every store's hours are narrowed on these days. Keys: MM-DD, YYYY-MM-DD,
+  # easter / easter+N (Orthodox). Values: "off" or times. Assumed for most chains;
+  # correct them here or per store in store_overrides.
+  special_days:
+    "12-24": "00:00-18:00"
+    "12-25": "off"
+    "12-31": "00:00-18:00"
+    "01-01": "off"
+    "easter": "off"
+
+# Manual corrections per store, keyed by the price service's store id
+# (see `bolo stores`). Keep your own in config.local.yaml, e.g.:
+#   store_overrides:
+#     "12345": {format: proximity, opening_hours: "Mo-Su 07:00-23:00", note: checked in person}
+store_overrides: {}
 
 collector:
   times: ["07:30", "18:30"]

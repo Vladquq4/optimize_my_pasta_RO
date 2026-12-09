@@ -15,7 +15,7 @@ from pathlib import Path
 
 from bolo.config import PROJECT_ROOT, AppConfig
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS chains (
@@ -35,7 +35,11 @@ CREATE TABLE IF NOT EXISTS stores (
     uat_id      TEXT,
     type_name   TEXT,                               -- as reported: Hypermarket, Supermarket, ...
     format      TEXT,                               -- ours: hypermarket, supermarket, proximity
-    workhours   TEXT,
+    workhours   TEXT,                               -- as reported (free text, often empty)
+    format_source  TEXT,                            -- which rule decided the format
+    opening_hours  TEXT,                            -- OpenStreetMap syntax, the hours we use
+    hours_source   TEXT,                            -- override, osm, monitorul, chain default
+    osm_id         TEXT,                            -- matched OpenStreetMap shop, e.g. node/123
     first_seen  TEXT NOT NULL,
     last_seen   TEXT NOT NULL
 );
@@ -109,6 +113,37 @@ CREATE TABLE IF NOT EXISTS collect_runs (
     message       TEXT
 );
 
+-- OpenStreetMap shops, fetched per 0.1-degree tile from Overpass and refreshed monthly.
+CREATE TABLE IF NOT EXISTS osm_tiles (
+    tile        TEXT PRIMARY KEY,                   -- "lat10,lon10", e.g. "457,212"
+    fetched_at  TEXT NOT NULL,
+    shops       INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS osm_shops (
+    osm_id        TEXT PRIMARY KEY,                 -- node/123, way/456
+    tile          TEXT NOT NULL,
+    shop          TEXT,
+    name          TEXT,
+    brand         TEXT,
+    lat           REAL NOT NULL,
+    lon           REAL NOT NULL,
+    opening_hours TEXT
+);
+CREATE INDEX IF NOT EXISTS osm_shops_tile ON osm_shops(tile);
+
+-- Driving durations and distances. Points are snapped to a grid (routing.cache_round_m),
+-- so a start point moved a few metres reuses the cache.
+CREATE TABLE IF NOT EXISTS route_cache (
+    provider    TEXT NOT NULL,
+    from_key    TEXT NOT NULL,
+    to_key      TEXT NOT NULL,
+    duration_s  REAL,                               -- NULL: no route found
+    distance_m  REAL,
+    fetched_at  TEXT NOT NULL,
+    PRIMARY KEY (provider, from_key, to_key)
+);
+
 -- Latest known price per product and store, with a staleness flag.
 CREATE VIEW IF NOT EXISTS latest_prices AS
 SELECT s.*,
@@ -145,9 +180,19 @@ def init_schema(conn: sqlite3.Connection) -> None:
         raise RuntimeError(
             f"database schema v{version} is newer than this code (v{SCHEMA_VERSION})"
         )
+    if 0 < version < 2:
+        _upgrade_to_v2(conn)
     conn.executescript(SCHEMA)
     conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     conn.commit()
+
+
+def _upgrade_to_v2(conn: sqlite3.Connection) -> None:
+    """v2 (Phase 4): store formats with their source, opening hours, OSM match."""
+    have = {r[1] for r in conn.execute("PRAGMA table_info(stores)")}
+    for column in ("format_source", "opening_hours", "hours_source", "osm_id"):
+        if column not in have:
+            conn.execute(f"ALTER TABLE stores ADD COLUMN {column} TEXT")
 
 
 @contextmanager

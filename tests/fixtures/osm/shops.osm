@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up shops around Piața Victoriei, Timișoara (public test point). -->
+<osm version="0.6" generator="hand">
+  <node id="1" lat="45.75400" lon="21.22600" version="1">
+    <tag k="shop" v="supermarket"/>
+    <tag k="brand" v="Profi"/>
+    <tag k="name" v="Profi City"/>
+    <tag k="opening_hours" v="Mo-Sa 07:00-23:00; Su 08:00-22:00"/>
+  </node>
+  <node id="2" lat="45.75500" lon="21.22800" version="1">
+    <tag k="shop" v="bakery"/>
+    <tag k="name" v="Not a supermarket"/>
+  </node>
+  <node id="10" lat="45.75000" lon="21.22000" version="1"/>
+  <node id="11" lat="45.75000" lon="21.22200" version="1"/>
+  <node id="12" lat="45.75200" lon="21.22200" version="1"/>
+  <node id="13" lat="45.75200" lon="21.22000" version="1"/>
+  <way id="100" version="1">
+    <nd ref="10"/><nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="10"/>
+    <tag k="shop" v="supermarket"/>
+    <tag k="brand" v="Kaufland"/>
+    <tag k="name" v="Kaufland"/>
+    <tag k="opening_hours" v="Mo-Sa 07:00-22:00; Su 08:00-20:00"/>
+  </way>
+</osm>

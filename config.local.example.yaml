@@ -10,3 +10,10 @@ start:
 # sanity check for routing (Phase 4). Chain ids must match config.yaml.
 seed_stores:
   - {chain: lidl, name: Lidl Example, address: Strada Exemplu 1, lat: 45.0010, lon: 25.0010, drive_km: 0.5, drive_min: 1.5}
+
+# Optional: corrections for single stores, by their id in `bolo stores`.
+# store_overrides:
+#   "12345": {format: proximity, opening_hours: "Mo-Su 07:00-23:00", note: checked in person}
+
+# Optional: use OpenRouteService instead of your own OSRM router (key in .env).
+# routing: {provider: ors}

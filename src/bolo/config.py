@@ -6,6 +6,7 @@ inside Romania can be passed at run time and is validated with `GeoPoint`.
 
 from __future__ import annotations
 
+import re
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Literal, Self
@@ -13,6 +14,8 @@ from typing import Annotated, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from bolo.text import fold
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -72,9 +75,72 @@ class StoreOverhead(_Strict):
     per_item_min: NonNegative
 
 
+def _word_in(word: str, text: str) -> bool:
+    """`word` appears in `text` as a whole word: 'Go' matches 'Profi Go', not 'GODEANU'."""
+    return re.search(rf"(?<!\w){re.escape(fold(word))}(?!\w)", fold(text)) is not None
+
+
 class FormatRule(_Strict):
-    contains: str
+    """One rule; every condition it sets must hold. The first matching rule of a chain wins.
+
+    contains: a whole word or phrase in the store name, as the price service lists it.
+    name:     a regular expression searched in the folded (lowercase, no diacritics) name.
+    type:     the service's store type, e.g. "Supermarket & Discounter".
+    osm_name: a regular expression searched in the folded OpenStreetMap name.
+    osm_shop: the OpenStreetMap shop tag, e.g. "convenience".
+    """
+
     format: StoreFormat
+    contains: str | None = None
+    name: str | None = None
+    type: str | None = None
+    osm_name: str | None = None
+    osm_shop: str | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _has_condition(self) -> Self:
+        if not any((self.contains, self.name, self.type, self.osm_name, self.osm_shop)):
+            raise ValueError("a format rule needs at least one condition")
+        for pattern in (self.name, self.osm_name):
+            if pattern is not None:
+                re.compile(pattern)
+        return self
+
+    def matches(
+        self,
+        store_name: str,
+        type_name: str | None = None,
+        osm_name: str | None = None,
+        osm_shop: str | None = None,
+    ) -> bool:
+        if self.contains is not None and not _word_in(self.contains, store_name):
+            return False
+        if self.name is not None and not re.search(self.name, fold(store_name)):
+            return False
+        if self.type is not None and fold(type_name or "") != fold(self.type):
+            return False
+        if self.osm_name is not None and not (
+            osm_name and re.search(self.osm_name, fold(osm_name))
+        ):
+            return False
+        return self.osm_shop is None or osm_shop == self.osm_shop
+
+    def describe(self) -> str:
+        if self.note:
+            return self.note
+        parts = [
+            f"{k} {v!r}"
+            for k, v in (
+                ("name has", self.contains),
+                ("name ~", self.name),
+                ("type", self.type),
+                ("OSM name ~", self.osm_name),
+                ("OSM shop", self.osm_shop),
+            )
+            if v is not None
+        ]
+        return "rule: " + ", ".join(parts)
 
 
 class Chain(_Strict):
@@ -85,15 +151,36 @@ class Chain(_Strict):
     national_pricing: bool = False
     default_format: StoreFormat = StoreFormat.SUPERMARKET
     format_rules: tuple[FormatRule, ...] = ()
+    # Regular expressions that recognise this chain's shops in OpenStreetMap's
+    # brand or name tags (folded). Defaults to the chain name.
+    osm_names: tuple[str, ...] = ()
+    # Typical hours in OpenStreetMap syntax, used only when neither OpenStreetMap
+    # nor the price service gives a store's hours.
+    default_hours: str | None = None
     loyalty_card: str | None = None
     use_loyalty_prices: bool = False
 
-    def format_for(self, store_name: str) -> StoreFormat:
-        name = store_name.casefold()
+    def classify(
+        self,
+        store_name: str,
+        type_name: str | None = None,
+        osm_name: str | None = None,
+        osm_shop: str | None = None,
+    ) -> tuple[StoreFormat, str]:
+        """The store's format and the reason, from the first matching rule."""
         for rule in self.format_rules:
-            if rule.contains.casefold() in name:
-                return rule.format
-        return self.default_format
+            if rule.matches(store_name, type_name, osm_name, osm_shop):
+                return rule.format, rule.describe()
+        return self.default_format, "chain default"
+
+    def format_for(self, store_name: str, type_name: str | None = None) -> StoreFormat:
+        return self.classify(store_name, type_name)[0]
+
+    def osm_matches(self, text: str | None) -> bool:
+        if not text:
+            return False
+        patterns = self.osm_names or (rf"\b{re.escape(fold(self.name))}\b",)
+        return any(re.search(p, fold(text)) for p in patterns)
 
 
 class SearchConfig(_Strict):
@@ -122,9 +209,49 @@ class SourcesConfig(_Strict):
 
 
 class RoutingConfig(_Strict):
-    provider: Literal["ors", "osrm"] = "ors"
-    osrm_url: str = "http://localhost:5000"
+    provider: Literal["osrm", "ors", "estimate"] = "osrm"
+    osrm_url: str = "http://127.0.0.1:5000"
+    ors_url: str = "https://api.openrouteservice.org"
     cache_round_m: Positive = 50
+    # Multiplies routed durations, to calibrate against real trips (traffic, lights).
+    duration_factor: Positive = 1.0
+    # Straight-line estimate, for offline use and tests.
+    estimate_detour: Positive = 1.35
+    estimate_speed_kmh: Positive = 28.0
+
+
+class OpeningHoursConfig(_Strict):
+    # Shops come from the local OpenStreetMap extract; Overpass (if set) fills gaps.
+    osm_extract: str = "data/osrm/romania-latest.osm.pbf"
+    osm_region: str = "europe/romania"  # Geofabrik path, for downloading the extract
+    overpass_url: str | None = None
+    osm_match_radius_m: Positive = 150
+    osm_refresh_days: Annotated[int, Field(ge=1)] = 30
+    # Days with shorter hours or closures for every store, intersected with its
+    # normal hours. Keys: "MM-DD", "YYYY-MM-DD", or "easter" / "easter+1" (Orthodox).
+    # Values: "off" or times like "07:00-18:00".
+    special_days: dict[str, str] = {}
+
+    @field_validator("special_days")
+    @classmethod
+    def _valid_special_days(cls, days: dict[str, str]) -> dict[str, str]:
+        from bolo.hours import validate_special_days
+
+        validate_special_days(days)
+        return days
+
+    @property
+    def extract_path(self) -> Path:
+        path = Path(self.osm_extract)
+        return path if path.is_absolute() else PROJECT_ROOT / path
+
+
+class StoreOverride(_Strict):
+    """Manual corrections for one store, keyed by its price-service id."""
+
+    format: StoreFormat | None = None
+    opening_hours: str | None = None
+    note: str | None = None
 
 
 class CollectorConfig(_Strict):
@@ -161,6 +288,8 @@ class AppConfig(_Strict):
     chains: tuple[Chain, ...]
     sources: SourcesConfig
     routing: RoutingConfig = RoutingConfig()
+    opening_hours: OpeningHoursConfig = OpeningHoursConfig()
+    store_overrides: dict[str, StoreOverride] = {}
     collector: CollectorConfig = CollectorConfig()
     database: DatabaseConfig = DatabaseConfig()
     seed_stores: tuple[SeedStore, ...] = ()

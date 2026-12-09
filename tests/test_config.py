@@ -59,6 +59,8 @@ def test_loyalty_prices_off_by_default(cfg: AppConfig) -> None:
         ("profi", "Profi City Timisoara", StoreFormat.PROXIMITY),
         ("profi", "PROFI GO", StoreFormat.PROXIMITY),
         ("profi", "Profi Super", StoreFormat.SUPERMARKET),
+        ("profi", "PROFI TIMISOARA GODEANU", StoreFormat.SUPERMARKET),  # "Go" is a whole word
+        ("mega_image", "SG TIMIS 12", StoreFormat.PROXIMITY),
         ("carrefour", "Carrefour Market Bucovinei", StoreFormat.SUPERMARKET),
         ("carrefour", "Carrefour Iulius Town", StoreFormat.HYPERMARKET),
         ("kaufland", "Kaufland Cetate", StoreFormat.HYPERMARKET),
