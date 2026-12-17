@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>optimize my pasta</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #f4f3ef; --panel: #ffffff; --ink: #191919; --muted: #666666; --faint: #9a9893;
+    --line: #e3e1db; --soft: #f7f6f2;
+    --cheap: #257de0; --fast: #f47230; --bal: #00b894;   /* validated categorical slots 1-3 */
+    --gray: #a9a7a1; --warn: #9a6a00; --warn-bg: #fbf0d6; --bad: #b2402f; --good: #2f7d4f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display: grid; grid-template-rows: auto 1fr; }
+  .num { font-variant-numeric: tabular-nums; }
+  header { display: flex; align-items: baseline; gap: 18px; padding: 12px 20px;
+           background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  #data { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 330px 1fr 430px; min-height: 0; }
+  aside { background: var(--panel); overflow-y: auto; min-height: 0; }
+  aside.left { border-right: 1px solid var(--line); padding: 14px 18px; }
+  aside.right { border-left: 1px solid var(--line); display: flex; flex-direction: column;
+                overflow: hidden; }
+  #scroll { flex: 1; overflow-y: auto; min-height: 0; }
+  #map { min-height: 0; }
+  .tiles { filter: grayscale(1) contrast(.85) brightness(1.06); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+       margin: 14px 0 6px; font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 4px; }
+  .row2 .seg button { width: 28px; }
+  .row2 > div { min-width: 0; }
+  .row2 input { min-width: 0; padding: 6px 4px; font-size: 13px; }
+  .row2 > div > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  h2:first-child { margin-top: 0; }
+  label.field { display: block; margin-bottom: 12px; }
+  label.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input[type=datetime-local] { font: inherit; width: 100%; padding: 6px 8px;
+       border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  input[type=range] { width: 100%; accent-color: var(--bal); }
+  .vot-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .vot-head b { font-size: 15px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; border-right: 1px solid var(--line); background: #fff;
+                padding: 6px 0; font: inherit; cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .start { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .start .coords { color: var(--muted); }
+  .link { border: 0; background: none; color: var(--cheap); cursor: pointer; padding: 0;
+          font: inherit; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 2px 9px;
+          font: inherit; font-size: 12px; cursor: pointer; }
+  .chip.off { background: var(--soft); color: var(--faint); text-decoration: line-through; }
+  .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  #go { width: 100%; margin-top: 12px; padding: 11px; font: inherit; font-size: 15px;
+        font-weight: 600; background: var(--ink); color: #fff; border: 0; border-radius: 8px;
+        cursor: pointer; }
+  #go:disabled { opacity: .5; cursor: progress; }
+  /* chart */
+  #chart { width: 100%; height: 210px; display: block; }
+  #chart .axis text { fill: var(--muted); font-size: 11px; }
+  #chart .grid line { stroke: #eeece7; }
+  #chart .dot { cursor: pointer; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+            margin-top: 4px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+              margin-right: 5px; vertical-align: 0; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff;
+         font-size: 12px; padding: 6px 9px; border-radius: 6px; display: none; z-index: 1000;
+         max-width: 280px; }
+  /* answers */
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 14px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px 10px;
+          background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit;
+          border-top: 4px solid var(--c); }
+  .card.on { box-shadow: 0 0 0 2px var(--c); }
+  .card .t { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+             letter-spacing: .05em; }
+  .card .m { font-size: 22px; font-weight: 650; margin: 2px 0 0; }
+  .card .m small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .card .s { font-size: 12.5px; color: var(--muted); }
+  #funnel { margin: 10px 14px 0; font-size: 12px; color: var(--muted); }
+  #saving { margin: 6px 14px 0; font-size: 13px; }
+  .notice { margin: 10px 14px 0; padding: 8px 10px; border-radius: 6px; font-size: 12.5px;
+            background: var(--warn-bg); color: var(--warn); }
+  .notice.bad { background: #f7e3df; color: var(--bad); }
+  #detail { padding: 6px 14px 14px; flex: 1; }
+  .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 6px; }
+  .totals div { background: var(--soft); border-radius: 6px; padding: 6px 8px; }
+  .totals b { display: block; font-size: 15px; }
+  .totals span { font-size: 11.5px; color: var(--muted); }
+  .stop { display: grid; grid-template-columns: 30px 1fr; gap: 0 10px; padding: 10px 0;
+          border-top: 1px solid var(--line); }
+  .badge { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700;
+           display: grid; place-items: center; font-size: 13px; background: var(--c); }
+  .stop .name { font-weight: 600; }
+  .stop .meta { font-size: 12.5px; color: var(--muted); }
+  .items { grid-column: 2; margin-top: 6px; width: 100%; border-collapse: collapse; }
+  .items td { padding: 2px 0; font-size: 12.5px; vertical-align: top; }
+  .items .p { color: var(--muted); font-size: 12px; }
+  .items td.c { text-align: right; white-space: nowrap; padding-left: 8px; }
+  .promo { font-size: 10.5px; font-weight: 700; color: var(--good); margin-left: 4px; }
+  .milp { border-top: 1px solid var(--line); padding: 12px 14px 16px; background: var(--soft); }
+  .milp button { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid #c9c6bd;
+                 background: #fff; cursor: pointer; }
+  .milp table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+  .milp th { text-align: left; color: var(--muted); font-weight: 600; padding: 3px 4px; }
+  .milp td { padding: 3px 4px; border-top: 1px solid var(--line); }
+  .ok { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+  .empty { color: var(--muted); padding: 30px 14px; text-align: center; }
+  .pin { background: var(--ink); color: #fff; border-radius: 6px; padding: 2px 7px; font-size: 11px;
+         font-weight: 700; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .mk { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700;
+        display: grid; place-items: center; font-size: 13px; border: 2px solid #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor;
+          border-right-color: transparent; border-radius: 50%; animation: s .7s linear infinite;
+          vertical-align: -2px; margin-right: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>optimize my pasta <span id="recipe"></span></h1>
+  <div id="data" class="num"></div>
+</header>
+<div class="layout">
+  <aside class="left">
+    <h2>Trip</h2>
+    <div class="field" style="margin-bottom:10px">
+      <span style="font-size:13px;color:var(--muted)">Start (and end) point</span>
+      <div class="start"><b id="startLabel"></b><span class="coords num" id="startCoords"></span></div>
+      <p class="hint">Click the map to move it. <button class="link" id="resetStart">Reset</button></p>
+    </div>
+    <div class="row2">
+      <div><span>Leave at</span><input type="datetime-local" id="when"></div>
+      <div><span>Most stores</span><div class="seg" id="stops"></div></div>
+    </div>
+    <h2>Shopping list <span style="text-transform:none;letter-spacing:0;font-weight:400">· click what you already have</span></h2>
+    <div class="chips" id="pantry"></div>
+
+    <button id="go">Find the three plans</button>
+
+    <h2 style="margin-top:16px">What is your time worth?</h2>
+    <div class="vot-head"><span class="num"><b id="votLei"></b> lei/hour</span>
+      <span class="hint num" id="votMin" style="margin:0"></span></div>
+    <input type="range" id="vot" min="0" max="2" step="0.05">
+    <p class="hint" style="margin-top:0">Balanced = least money + value of time × minutes.</p>
+
+    <h2>Pareto front: money against time</h2>
+    <svg id="chart" role="img" aria-label="Pareto front of plans, money against time"></svg>
+    <div class="legend">
+      <span><i style="background:var(--cheap)"></i>Cheapest</span>
+      <span><i style="background:var(--fast)"></i>Fastest</span>
+      <span><i style="background:var(--bal)"></i>Balanced</span>
+      <span><i style="background:var(--gray)"></i>other optimal plans</span>
+    </div>
+    <p class="hint">Each dot: a plan no other plan beats on both money and time. Click one.</p>
+  </aside>
+
+  <div id="map"></div>
+
+  <aside class="right">
+    <div class="answers" id="answers"></div>
+    <div id="scroll">
+    <div id="notices"></div>
+    <div id="funnel" class="num"></div>
+    <div id="saving" class="num"></div>
+    <div id="detail"><div class="empty">Choose the trip settings and press <b>Find the three plans</b>.</div></div>
+    </div>
+    <div class="milp">
+      <b>Check with the MILP model</b>
+      <p class="hint" style="margin:2px 0 8px">Solves the same problem as a mixed-integer linear
+        program with the HiGHS solver, and compares the optimum values with the fast search.</p>
+      <button id="milp" disabled>Solve the MILP</button>
+      <div id="milpOut"></div>
+    </div>
+  </aside>
+</div>
+<div id="tip"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const lei = (x) => x.toFixed(2);
+const mins = (x) => Math.round(x);
+const KIND = {
+  cheapest: {title: "Cheapest", color: "var(--cheap)", hex: "#257de0"},
+  fastest: {title: "Fastest", color: "var(--fast)", hex: "#f47230"},
+  balanced: {title: "Balanced", color: "var(--bal)", hex: "#00b894"},
+};
+const OTHER = {title: "Other optimal plan", color: "#77756f", hex: "#77756f"};
+
+let init, data = null, selected = null, start, skip = new Set(), maxStops = 4;
+
+// ---------------------------------------------------------------- map
+const map = L.map("map", {zoomControl: true});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, className: "tiles",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+}).addTo(map);
+const storeLayer = L.layerGroup().addTo(map);
+const routeLayer = L.layerGroup().addTo(map);
+let startMarker;
+
+function drawStart() {
+  const icon = L.divIcon({className: "", html: '<div class="pin">START</div>', iconSize: null,
+                          iconAnchor: [22, 10]});
+  if (startMarker) startMarker.remove();
+  startMarker = L.marker([start.lat, start.lon], {icon, zIndexOffset: 1000}).addTo(map);
+  $("startLabel").textContent = start.label;
+  $("startCoords").textContent = `${start.lat.toFixed(4)}, ${start.lon.toFixed(4)}`;
+}
+
+function drawStores() {
+  storeLayer.clearLayers();
+  const cands = new Set((data?.candidates || []).map((c) => c.id));
+  for (const s of init.stores) {
+    const isCand = cands.has(s.id);
+    L.circleMarker([s.lat, s.lon], {
+      radius: isCand ? 5 : 3.5, color: "#fff", weight: 1,
+      fillColor: isCand ? "#55534e" : "#b9b7b0", fillOpacity: 0.9,
+    }).bindTooltip(`${esc(s.name)}<br>${esc(init.chains[s.chain] || s.chain)} · ${esc(s.format || "")}`
+      + (isCand ? "<br><i>kept after pruning</i>" : ""))
+      .addTo(storeLayer);
+  }
+}
+
+map.on("click", (e) => {
+  start = {lat: e.latlng.lat, lon: e.latlng.lng, label: "Custom point"};
+  drawStart();
+});
+$("resetStart").onclick = () => { start = {...init.start}; drawStart();
+  map.setView([start.lat, start.lon], 13); };
+
+async function drawRoute(plan, kind) {
+  routeLayer.clearLayers();
+  if (!plan) return;
+  const pts = [[start.lat, start.lon], ...plan.stops.map((s) => [s.lat, s.lon]),
+               [start.lat, start.lon]];
+  const straight = L.polyline(pts, {color: kind.hex, weight: 3, dashArray: "6 7", opacity: 0.9})
+    .addTo(routeLayer);
+  plan.stops.forEach((s, i) => {
+    const icon = L.divIcon({className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+      html: `<div class="mk" style="background:${kind.hex}">${i + 1}</div>`});
+    L.marker([s.lat, s.lon], {icon, zIndexOffset: 500})
+      .bindTooltip(`<b>${i + 1}. ${esc(s.name)}</b><br>${s.arrive}–${s.leave} · ${s.offers.length} items · ${lei(s.groceries)} lei`)
+      .addTo(routeLayer);
+  });
+  map.fitBounds(L.latLngBounds(pts).pad(0.25), {maxZoom: 15});
+  const token = (drawRoute.token = (drawRoute.token || 0) + 1);
+  try {
+    const r = await post("/api/geometry", {points: pts});
+    if (r.line && token === drawRoute.token) {
+      straight.remove();
+      L.polyline(r.line, {color: "#fff", weight: 7, opacity: 0.9}).addTo(routeLayer).bringToBack();
+      L.polyline(r.line, {color: kind.hex, weight: 4, opacity: 0.95}).addTo(routeLayer);
+    }
+  } catch (_) { /* keep the straight lines */ }
+}
+
+// ---------------------------------------------------------------- controls
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+                              body: JSON.stringify(body)});
+  return r.json();
+}
+
+function setVotLabel() {
+  const v = +$("vot").value;
+  $("votLei").textContent = Math.round(v * 60);
+  $("votMin").textContent = `${v.toFixed(2)} lei per minute`;
+}
+
+function renderStops() {
+  $("stops").innerHTML = [1, 2, 3, 4].map((k) =>
+    `<button class="${k === maxStops ? "on" : ""}" data-k="${k}">${k}</button>`).join("");
+  $("stops").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    maxStops = +b.dataset.k; renderStops(); });
+}
+
+function renderPantry() {
+  $("pantry").innerHTML = init.items.map((it) =>
+    `<button class="chip ${skip.has(it.id) ? "off" : ""}" data-id="${it.id}" title="${esc(it.label)}">${esc(it.label.split(",")[0].replace(/^1 (kg )?/, ""))}</button>`
+  ).join("");
+  $("pantry").querySelectorAll(".chip").forEach((b) => b.onclick = () => {
+    const id = b.dataset.id; skip.has(id) ? skip.delete(id) : skip.add(id); renderPantry(); });
+}
+
+$("vot").oninput = () => {
+  setVotLabel();
+  if (!data || !data.front.length) return;
+  const v = +$("vot").value;
+  let best = 0;
+  data.front.forEach((p, i) => {
+    const a = p.money + v * p.minutes, b = data.front[best].money + v * data.front[best].minutes;
+    if (a < b - 1e-9 || (Math.abs(a - b) < 1e-9 && p.minutes < data.front[best].minutes)) best = i;
+  });
+  const follow = selected === data.balanced;
+  data.balanced = best;
+  if (follow) selected = best;
+  render(follow);
+};
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("go").innerHTML = '<span class="spin"></span>Searching every plan…';
+  $("milp").disabled = true; $("milpOut").innerHTML = "";
+  try {
+    const r = await post("/api/plan", {
+      lat: start.lat, lon: start.lon, when: $("when").value, vot: +$("vot").value,
+      max_stops: maxStops, skip: [...skip],
+    });
+    data = r;
+    selected = r.balanced ?? r.cheapest;
+    drawStores();
+    render(true);
+    $("milp").disabled = !(r.front && r.front.length);
+  } catch (e) {
+    data = {error: String(e), front: []}; render(true);
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Find the three plans";
+  }
+};
+
+$("milp").onclick = async () => {
+  $("milp").disabled = true;
+  $("milpOut").innerHTML = '<p class="hint"><span class="spin"></span>HiGHS is solving three MILPs (a few seconds)…</p>';
+  const r = await post("/api/milp", {});
+  $("milp").disabled = false;
+  if (r.error) { $("milpOut").innerHTML = `<p class="no">${esc(r.error)}</p>`; return; }
+  const rows = r.checks.map((c) => `<tr><td>${c.name}</td><td class="num">${lei(c.search)}</td>
+      <td class="num">${c.milp == null ? "–" : lei(c.milp)}</td><td>${esc(c.measure)}</td>
+      <td class="${c.agrees ? "ok" : "no"}">${c.agrees ? "✓ same" : "✗ differs"}</td>
+      <td class="num">${c.seconds.toFixed(1)} s</td></tr>`).join("");
+  $("milpOut").innerHTML = `<p class="hint num" style="margin:8px 0 0">${r.variables.toLocaleString()} variables
+      (${r.binaries.toLocaleString()} binary), ${r.constraints.toLocaleString()} constraints.
+      The fast search took ${r.search_seconds.toFixed(2)} s for all three.</p>
+    <table><tr><th>Answer</th><th>Search</th><th>MILP</th><th>Unit</th><th></th><th>Time</th></tr>${rows}</table>`;
+};
+
+// ---------------------------------------------------------------- results
+function kindOf(i) {
+  if (!data) return OTHER;
+  if (i === data.balanced) return KIND.balanced;
+  if (i === data.cheapest) return KIND.cheapest;
+  if (i === data.fastest) return KIND.fastest;
+  return OTHER;
+}
+
+function render(moveMap) {
+  const notices = [];
+  if (data?.error) notices.push(`<div class="notice bad">${esc(data.error)}</div>`);
+  if (data?.warning) notices.push(`<div class="notice">${esc(data.warning)}</div>`);
+  if (data?.missing?.length)
+    notices.push(`<div class="notice">No store nearby sells: ${data.missing.map(esc).join(", ")}. The plans skip them.</div>`);
+  $("notices").innerHTML = notices.join("");
+  if (!data || !data.front || !data.front.length) {
+    $("answers").innerHTML = ""; $("funnel").textContent = ""; $("saving").textContent = "";
+    if (data && !data.error) $("detail").innerHTML = '<div class="empty">No plan: no set of open stores covers the list at that time. Try another time.</div>';
+    drawChart(); routeLayer.clearLayers();
+    return;
+  }
+  $("answers").innerHTML = ["cheapest", "fastest", "balanced"].map((k) => {
+    const i = data[k], p = data.front[i];
+    return `<button class="card ${selected === i ? "on" : ""}" style="--c:${KIND[k].color}" data-i="${i}">
+      <div class="t">${KIND[k].title}</div>
+      <div class="m num">${lei(p.money)} <small>lei</small></div>
+      <div class="s num">${mins(p.minutes)} min · ${p.stops.length} store${p.stops.length > 1 ? "s" : ""}</div></button>`;
+  }).join("");
+  $("answers").querySelectorAll(".card").forEach((b) => b.onclick = () => select(+b.dataset.i));
+  const s = data.stats;
+  $("funnel").innerHTML = `${s.stores_in_radius} stores in range → ${s.stores_with_prices} with prices →
+    <b>${s.candidates}</b> after pruning → ${s.sets_screened.toLocaleString()} store sets screened →
+    ${s.plans_evaluated.toLocaleString()} routes evaluated → <b>${data.front.length}</b> on the front ·
+    ${s.seconds.toFixed(2)} s · fuel ${s.fuel_price.toFixed(2)} lei/L · ${esc(data.depart)}`;
+  const c = data.front[data.cheapest], f = data.front[data.fastest];
+  const extra = c.minutes - f.minutes, save = f.money - c.money;
+  $("saving").innerHTML = extra > 0.5
+    ? `Going to more stores saves <b>${lei(save)} lei</b> but takes <b>${mins(extra)} min</b> longer: worth it only if your time is worth less than <b>${Math.round(save / extra * 60)} lei/hour</b>.`
+    : "The fastest plan is also the cheapest.";
+  showDetail(moveMap);
+  drawChart();
+}
+
+function select(i) { selected = i; render(true); }
+
+function showDetail(moveMap) {
+  const p = data.front[selected], kind = kindOf(selected);
+  const stops = p.stops.map((s, n) => `<div class="stop">
+      <div class="badge" style="--c:${kind.hex}">${n + 1}</div>
+      <div><div class="name">${esc(s.name)}</div>
+        <div class="meta num">${s.arrive}–${s.leave} · ${esc(init.chains[s.chain] || s.chain)} · ${esc(s.format)} · ${lei(s.groceries)} lei</div></div>
+      <table class="items">${s.offers.map((o) => `<tr><td>${esc(o.label.split(",")[0])}${o.promo ? '<span class="promo">PROMO</span>' : ""}
+        <div class="p">${esc(o.product.replace(/ \(promo\)$/, ""))}</div></td><td class="c num">${lei(o.cost)}</td></tr>`).join("")}</table>
+    </div>`).join("");
+  $("detail").innerHTML = `<div style="display:flex;align-items:baseline;gap:8px;margin-top:10px">
+      <b style="color:${kind.hex};font-size:15px">${kind.title}</b>
+      <span class="hint num" style="margin:0">back at ${p.back}</span></div>
+    <div class="totals num">
+      <div><b>${lei(p.groceries)}</b><span>groceries, lei</span></div>
+      <div><b>${lei(p.fuel)}</b><span>fuel, lei</span></div>
+      <div><b>${mins(p.drive_min)}+${mins(p.shop_min)}</b><span>min driving + in stores</span></div>
+      <div><b>${p.km.toFixed(1)}</b><span>km</span></div>
+    </div>${stops}`;
+  if (moveMap) { drawRoute(p, kind); $("scroll").scrollTop = 0; }
+}
+
+// ---------------------------------------------------------------- chart
+function drawChart() {
+  const svg = $("chart");
+  const W = svg.clientWidth || 294, H = 210, m = {l: 40, r: 10, t: 10, b: 32};
+  if (!data || !data.front || !data.front.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#9a9893" font-size="12">The front appears after a search</text>`;
+    return;
+  }
+  const F = data.front;
+  const xs = F.map((p) => p.minutes), ys = F.map((p) => p.money);
+  const pad = (a, b) => { const d = (b - a) || 1; return [a - d * 0.08, b + d * 0.08]; };
+  const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+  const X = (v) => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const ticks = (a, b, n) => { const st = niceStep((b - a) / n), out = [];
+    for (let t = Math.ceil(a / st) * st; t <= b; t += st) out.push(+t.toFixed(6)); return out; };
+  let g = '<g class="grid">';
+  for (const t of ticks(y0, y1, 4)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/>`;
+  g += '</g><g class="axis">';
+  for (const t of ticks(y0, y1, 4)) g += `<text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
+  for (const t of ticks(x0, x1, 4)) g += `<text x="${X(t)}" y="${H - m.b + 15}" text-anchor="middle">${t}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">minutes</text>`;
+  g += `<text x="10" y="${m.t + 4}" transform="rotate(-90 10 ${m.t + 4})" text-anchor="end">lei</text></g>`;
+  // staircase: the front, cheapest (slowest) to fastest (dearest)
+  const order = F.map((p, i) => i).sort((a, b) => F[a].minutes - F[b].minutes);
+  let path = "";
+  order.forEach((i, k) => {
+    const x = X(F[i].minutes), y = Y(F[i].money);
+    path += k ? ` H${x} V${y}` : `M${x} ${y}`;
+  });
+  g += `<path d="${path}" fill="none" stroke="#d5d3cd" stroke-width="2"/>`;
+  // Balanced: the line money + v * minutes = its score touches the front there
+  const v = +$("vot").value, b = F[data.balanced], score = b.money + v * b.minutes;
+  const lx0 = x0, lx1 = x1;
+  g += `<line x1="${X(lx0)}" y1="${Y(score - v * lx0)}" x2="${X(lx1)}" y2="${Y(score - v * lx1)}"
+          stroke="#00b894" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"
+          clip-path="url(#clip)"/>`;
+  const dots = F.map((p, i) => i).sort((a, c) => (kindOf(a) !== OTHER) - (kindOf(c) !== OTHER));
+  for (const i of dots) {
+    const k = kindOf(i), x = X(F[i].minutes), y = Y(F[i].money), big = k !== OTHER;
+    g += `<circle class="dot" data-i="${i}" cx="${x}" cy="${y}" r="${big ? 6.5 : 4.5}"
+            fill="${big ? k.hex : "#a9a7a1"}" stroke="#fff" stroke-width="2"/>`;
+    if (i === selected) g += `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${k.hex}" stroke-width="2"/>`;
+    g += `<circle class="dot hit" data-i="${i}" cx="${x}" cy="${y}" r="12" fill="transparent"/>`;
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><clipPath id="clip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs>` + g;
+  svg.querySelectorAll(".hit").forEach((c) => {
+    const i = +c.dataset.i, p = F[i];
+    c.onclick = () => select(i);
+    c.onmousemove = (e) => tip(e, `<b>${kindOf(i).title}</b><br>${lei(p.money)} lei · ${mins(p.minutes)} min<br>` +
+      p.stops.map((s, n) => `${n + 1}. ${esc(s.name)} (${s.offers.length})`).join("<br>"));
+    c.onmouseleave = () => { $("tip").style.display = "none"; };
+  });
+}
+
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+function tip(e, html) {
+  const t = $("tip"); t.innerHTML = html; t.style.display = "block";
+  t.style.left = Math.min(e.clientX + 14, innerWidth - 290) + "px"; t.style.top = (e.clientY + 14) + "px";
+}
+
+window.addEventListener("resize", drawChart);
+
+// ---------------------------------------------------------------- start
+(async () => {
+  init = await (await fetch("/api/init")).json();
+  start = {...init.start};
+  skip = new Set(init.pantry);
+  maxStops = init.max_stops;
+  $("recipe").textContent = "· " + init.recipe;
+  $("when").value = init.now;
+  $("vot").value = init.vot;
+  const last = init.last_run ? init.last_run.slice(0, 16).replace("T", " ") : "never";
+  $("data").textContent = `${init.stores.length} stores · ${init.snapshots.toLocaleString()} price snapshots over ${init.days} day(s) · last collected ${last}`;
+  setVotLabel(); renderStops(); renderPantry(); drawStart(); drawStores(); drawChart();
+  map.setView([start.lat, start.lon], 13);
+})();
+</script>
+</body>
+</html>

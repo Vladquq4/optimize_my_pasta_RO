@@ -13,8 +13,8 @@ It also tracks which chains put these ingredients on sale most often, using its 
 Prices come from [Monitorul Prețurilor](https://monitorulpreturilor.info), the price-comparison service of the Romanian Competition Council (Consiliul Concurenței). Retailers report their shelf prices to it. v1 covers Lidl, Profi, Kaufland, Auchan, Penny, Mega Image and Carrefour.
 
 > **Status:** early development, a university project.
-> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2), the daily price collector (Phase 3), store types, opening hours and driving times (Phase 4), and the optimizer with the three answers (Phase 5).
-> Next: sales analytics and a web app.
+> Done: project setup (Phase 0), the price-service client (Phase 1), product matching with a review page (Phase 2), the daily price collector (Phase 3), store types, opening hours and driving times (Phase 4), the optimizer with the three answers (Phase 5), and a MILP model plus a browser GUI (`bolo gui`).
+> Next: sales analytics.
 
 ---
 
@@ -198,7 +198,17 @@ How it works:
 
 Shopping more than once at different chains saves money, but costs time: the last line of the output says how many lei per extra hour the cheapest plan saves over the fastest.
 
-### 10. Tests and code checks
+**The MILP check.** `uv run bolo plan --milp` also states the problem as a mixed-integer linear program (`optimizer/milp.py`: a Traveling Purchaser Problem with time windows) and solves it with the HiGHS solver from SciPy. It prints the model's size and whether the optimum values agree with the search. On 53 stores the model has about 3,800 variables and 9,500 constraints, and HiGHS needs a few seconds where the search needs half a second.
+
+### 10. The planner in your browser
+
+```bash
+uv run bolo gui          # opens http://127.0.0.1:8766
+```
+
+The same planner with a map: click the map to move the start point, pick a departure time, the most stores per trip and what you already have, then **Find the three plans**. The right panel shows Cheapest, Fastest and Balanced with every stop and item; the left shows the Pareto front. The *time is worth* slider moves the Balanced plan along the front instantly, and **Solve the MILP** runs the check above on the current search. The page runs on your computer only; the map tiles come from OpenStreetMap, so it needs internet. If the OSRM router is not running, drive times for new points fall back to straight-line estimates, with a notice.
+
+### 11. Tests and code checks
 
 ```bash
 uv run pytest            # unit tests; offline, they use saved responses
@@ -255,7 +265,8 @@ src/bolo/
     engine.py          pruning, the search, Pareto front, Cheapest/Fastest/Balanced
     planner.py         database + router -> plans (`bolo plan`)
     report.py          the printed plans
-  api/  web/           (Phase 7) FastAPI backend and Leaflet map
+    milp.py            the same problem as a MILP, solved with HiGHS (`bolo plan --milp`)
+  web/                 `bolo gui`: local server and the Leaflet map page
 recipes/bolognese.yaml
 config.yaml
 tests/                 pytest; tests/fixtures/ holds real saved responses

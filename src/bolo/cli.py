@@ -447,7 +447,28 @@ def _cmd_plan(args: argparse.Namespace) -> int:
             front=args.front,
         )  # fmt: skip
     )
+    if args.milp and result.cheapest is not None:
+        from bolo.optimizer.milp import verify
+
+        size, checks = verify(report.problem, result.cheapest, result.fastest, result.balanced)
+        print(
+            f"\nMILP check (HiGHS): {size.variables} variables ({size.binaries} binary), "
+            f"{size.constraints} constraints."
+        )
+        for c in checks:
+            mv = "no answer" if c.milp is None else f"{c.milp:.2f}"
+            print(
+                f"  {c.name:9} search {c.search:8.2f}  MILP {mv:>9} {c.measure:10} "
+                f"{'same' if c.agrees else 'DIFFERENT'}  ({c.seconds:.1f} s)"
+            )
     return 0 if result.cheapest is not None else 3
+
+
+def _cmd_gui(args: argparse.Namespace) -> int:
+    from bolo.web.server import serve
+
+    serve(load_config(), load_recipe(args.recipe), port=args.port, open_browser=not args.no_open)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -563,7 +584,16 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--recipe", default="bolognese")
     p_plan.add_argument("--brief", action="store_true", help="hide the item lines")
     p_plan.add_argument("--front", action="store_true", help="also list the Pareto front")
+    p_plan.add_argument(
+        "--milp", action="store_true", help="also solve the MILP model with HiGHS and compare"
+    )
     p_plan.set_defaults(func=_cmd_plan)
+
+    p_gui = sub.add_parser("gui", help="the planner in your browser: map, plans, Pareto front")
+    p_gui.add_argument("--port", type=int, default=8766)
+    p_gui.add_argument("--recipe", default="bolognese")
+    p_gui.add_argument("--no-open", action="store_true", help="don't open the browser")
+    p_gui.set_defaults(func=_cmd_gui)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")

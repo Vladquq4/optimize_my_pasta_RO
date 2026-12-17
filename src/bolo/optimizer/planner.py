@@ -31,6 +31,7 @@ class PlanReport:
     skipped_items: list[str] = field(default_factory=list)
     unknown_hours: list[str] = field(default_factory=list)
     seconds: dict[str, float] = field(default_factory=dict)
+    problem: Problem | None = None  # what went into the search, for the MILP check and the GUI
 
 
 def local_fuel_price(
@@ -139,6 +140,7 @@ def make_plans(
         max_stops=max_stops or cfg.search.max_stops,
         calendar=calendar,
     )
+    report.problem = problem
     result = solve(problem)
     report.seconds["total"] = time.perf_counter() - t0
     return result, report
